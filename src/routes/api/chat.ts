@@ -112,7 +112,7 @@ Tum Hinglish (Roman Hindi + English mix) me reply karte ho — friendly aur shor
 Hamesha actual data dekho tool calls se — guess mat karo. Currency rupees (₹) me. Dates Indian format me (DD/MM/YYYY).
 
 Available tools se aap stock, customers, sales, services check kar sakte ho.`,
-          messages: convertToModelMessages(messages),
+          messages: await convertToModelMessages(messages),
           tools,
           stopWhen: stepCountIs(50),
         });
