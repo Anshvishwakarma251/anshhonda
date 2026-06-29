@@ -14,7 +14,376 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bike_sales: {
+        Row: {
+          bike_id: string | null
+          bike_model: string
+          bike_variant: string | null
+          chassis_no: string | null
+          created_by: string | null
+          customer_id: string | null
+          discount: number | null
+          engine_no: string | null
+          id: string
+          invoice_no: string
+          notes: string | null
+          payment_mode: string | null
+          registration_no: string | null
+          sale_price: number
+          sold_at: string
+          tax: number | null
+          total: number
+        }
+        Insert: {
+          bike_id?: string | null
+          bike_model: string
+          bike_variant?: string | null
+          chassis_no?: string | null
+          created_by?: string | null
+          customer_id?: string | null
+          discount?: number | null
+          engine_no?: string | null
+          id?: string
+          invoice_no: string
+          notes?: string | null
+          payment_mode?: string | null
+          registration_no?: string | null
+          sale_price: number
+          sold_at?: string
+          tax?: number | null
+          total: number
+        }
+        Update: {
+          bike_id?: string | null
+          bike_model?: string
+          bike_variant?: string | null
+          chassis_no?: string | null
+          created_by?: string | null
+          customer_id?: string | null
+          discount?: number | null
+          engine_no?: string | null
+          id?: string
+          invoice_no?: string
+          notes?: string | null
+          payment_mode?: string | null
+          registration_no?: string | null
+          sale_price?: number
+          sold_at?: string
+          tax?: number | null
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bike_sales_bike_id_fkey"
+            columns: ["bike_id"]
+            isOneToOne: false
+            referencedRelation: "bike_stock"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bike_sales_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bike_stock: {
+        Row: {
+          chassis_no: string | null
+          color: string | null
+          cost_price: number | null
+          created_at: string
+          engine_no: string | null
+          id: string
+          model: string
+          price: number
+          received_at: string | null
+          status: string
+          variant: string | null
+        }
+        Insert: {
+          chassis_no?: string | null
+          color?: string | null
+          cost_price?: number | null
+          created_at?: string
+          engine_no?: string | null
+          id?: string
+          model: string
+          price?: number
+          received_at?: string | null
+          status?: string
+          variant?: string | null
+        }
+        Update: {
+          chassis_no?: string | null
+          color?: string | null
+          cost_price?: number | null
+          created_at?: string
+          engine_no?: string | null
+          id?: string
+          model?: string
+          price?: number
+          received_at?: string | null
+          status?: string
+          variant?: string | null
+        }
+        Relationships: []
+      }
+      chat_messages: {
+        Row: {
+          created_at: string
+          id: string
+          message: Json
+          thread_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: Json
+          thread_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: Json
+          thread_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "chat_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_threads: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      customers: {
+        Row: {
+          address: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          id: string
+          name: string
+          notes: string | null
+          phone: string
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          phone: string
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          full_name?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      services: {
+        Row: {
+          bike_model: string | null
+          complaints: string | null
+          created_by: string | null
+          customer_id: string | null
+          customer_name: string
+          customer_phone: string | null
+          id: string
+          invoice_no: string
+          km_reading: number | null
+          labor_cost: number | null
+          parts_cost: number | null
+          parts_used: Json | null
+          registration_no: string | null
+          service_date: string
+          service_type: string | null
+          total: number
+          work_done: string | null
+        }
+        Insert: {
+          bike_model?: string | null
+          complaints?: string | null
+          created_by?: string | null
+          customer_id?: string | null
+          customer_name: string
+          customer_phone?: string | null
+          id?: string
+          invoice_no: string
+          km_reading?: number | null
+          labor_cost?: number | null
+          parts_cost?: number | null
+          parts_used?: Json | null
+          registration_no?: string | null
+          service_date?: string
+          service_type?: string | null
+          total: number
+          work_done?: string | null
+        }
+        Update: {
+          bike_model?: string | null
+          complaints?: string | null
+          created_by?: string | null
+          customer_id?: string | null
+          customer_name?: string
+          customer_phone?: string | null
+          id?: string
+          invoice_no?: string
+          km_reading?: number | null
+          labor_cost?: number | null
+          parts_cost?: number | null
+          parts_used?: Json | null
+          registration_no?: string | null
+          service_date?: string
+          service_type?: string | null
+          total?: number
+          work_done?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "services_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spare_sales: {
+        Row: {
+          created_by: string | null
+          customer_name: string
+          customer_phone: string | null
+          discount: number | null
+          id: string
+          invoice_no: string
+          items: Json
+          payment_mode: string | null
+          sold_at: string
+          subtotal: number
+          total: number
+        }
+        Insert: {
+          created_by?: string | null
+          customer_name: string
+          customer_phone?: string | null
+          discount?: number | null
+          id?: string
+          invoice_no: string
+          items?: Json
+          payment_mode?: string | null
+          sold_at?: string
+          subtotal: number
+          total: number
+        }
+        Update: {
+          created_by?: string | null
+          customer_name?: string
+          customer_phone?: string | null
+          discount?: number | null
+          id?: string
+          invoice_no?: string
+          items?: Json
+          payment_mode?: string | null
+          sold_at?: string
+          subtotal?: number
+          total?: number
+        }
+        Relationships: []
+      }
+      spares_stock: {
+        Row: {
+          category: string | null
+          cost_price: number | null
+          created_at: string
+          id: string
+          min_quantity: number | null
+          name: string
+          part_no: string | null
+          quantity: number
+          unit_price: number
+        }
+        Insert: {
+          category?: string | null
+          cost_price?: number | null
+          created_at?: string
+          id?: string
+          min_quantity?: number | null
+          name: string
+          part_no?: string | null
+          quantity?: number
+          unit_price?: number
+        }
+        Update: {
+          category?: string | null
+          cost_price?: number | null
+          created_at?: string
+          id?: string
+          min_quantity?: number | null
+          name?: string
+          part_no?: string | null
+          quantity?: number
+          unit_price?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
