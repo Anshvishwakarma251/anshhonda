@@ -77,14 +77,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "ANSH HONDA" },
+      { name: "description", content: "ANSH HONDA PIPRICH GORAKHPUR" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "ANSH HONDA" },
+      { property: "og:description", content: "ANSH HONDA PIPRICH GORAKHPUR" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "ANSH HONDA" },
+      { name: "twitter:description", content: "ANSH HONDA PIPRICH GORAKHPUR" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/bqSLO7vQlKSvR7LmyBegExoC0pw2/social-images/social-1782706878616-9f23b387-4dcf-4a5c-a60c-7b0e7fc89909.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/bqSLO7vQlKSvR7LmyBegExoC0pw2/social-images/social-1782706878616-9f23b387-4dcf-4a5c-a60c-7b0e7fc89909.webp" },
     ],
     links: [
       {
