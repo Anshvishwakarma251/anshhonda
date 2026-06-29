@@ -1,0 +1,218 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Plus, Printer } from "lucide-react";
+import { toast } from "sonner";
+import { formatINR, genInvoiceNo } from "@/lib/shop";
+import { Invoice, type InvoiceData } from "@/components/Invoice";
+
+export const Route = createFileRoute("/_authenticated/sales")({
+  component: Sales,
+  head: () => ({ meta: [{ title: "Bike Sales | Ansh Honda" }] }),
+});
+
+function Sales() {
+  const [rows, setRows] = useState<any[]>([]);
+  const [bikes, setBikes] = useState<any[]>([]);
+  const [customers, setCustomers] = useState<any[]>([]);
+  const [open, setOpen] = useState(false);
+  const [printData, setPrintData] = useState<InvoiceData | null>(null);
+  const printRef = useRef<HTMLDivElement>(null);
+
+  const [form, setForm] = useState({
+    customer_id: "", new_name: "", new_phone: "", new_address: "",
+    bike_id: "", sale_price: "", discount: "0", tax: "0", payment_mode: "cash", registration_no: "", notes: "",
+  });
+
+  async function load() {
+    const [s, b, c] = await Promise.all([
+      supabase.from("bike_sales").select("*, customers(name, phone)").order("sold_at", { ascending: false }),
+      supabase.from("bike_stock").select("*").eq("status", "available").order("model"),
+      supabase.from("customers").select("id, name, phone").order("name"),
+    ]);
+    setRows(s.data ?? []); setBikes(b.data ?? []); setCustomers(c.data ?? []);
+  }
+  useEffect(() => { void load(); }, []);
+
+  const selectedBike = bikes.find((b) => b.id === form.bike_id);
+  useEffect(() => {
+    if (selectedBike && !form.sale_price) setForm((f) => ({ ...f, sale_price: String(selectedBike.price) }));
+  }, [form.bike_id]); // eslint-disable-line
+
+  const subtotal = Number(form.sale_price || 0);
+  const total = subtotal - Number(form.discount || 0) + Number(form.tax || 0);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedBike) return toast.error("Bike select karein");
+
+    let customerId = form.customer_id;
+    let customerName = "";
+    let customerPhone = "";
+    let customerAddress = "";
+
+    if (!customerId) {
+      if (!form.new_name || !form.new_phone) return toast.error("Customer details daalein");
+      const { data, error } = await supabase.from("customers").insert({
+        name: form.new_name, phone: form.new_phone, address: form.new_address,
+        created_by: (await supabase.auth.getUser()).data.user?.id,
+      }).select().single();
+      if (error) return toast.error(error.message);
+      customerId = data.id; customerName = data.name; customerPhone = data.phone; customerAddress = data.address ?? "";
+    } else {
+      const c = customers.find((x) => x.id === customerId)!;
+      customerName = c.name; customerPhone = c.phone;
+    }
+
+    const invoice_no = genInvoiceNo("BIKE");
+    const { data: sale, error } = await supabase.from("bike_sales").insert({
+      invoice_no, customer_id: customerId, bike_id: selectedBike.id,
+      bike_model: selectedBike.model, bike_variant: selectedBike.variant,
+      chassis_no: selectedBike.chassis_no, engine_no: selectedBike.engine_no,
+      sale_price: subtotal, discount: Number(form.discount || 0), tax: Number(form.tax || 0), total,
+      payment_mode: form.payment_mode, registration_no: form.registration_no || null,
+      notes: form.notes || null, created_by: (await supabase.auth.getUser()).data.user?.id,
+    }).select().single();
+    if (error) return toast.error(error.message);
+
+    await supabase.from("bike_stock").update({ status: "sold" }).eq("id", selectedBike.id);
+    toast.success("Sale ho gayi! Invoice ready.");
+
+    setPrintData({
+      title: "Tax Invoice",
+      invoiceNo: invoice_no,
+      date: sale.sold_at,
+      customer: { name: customerName, phone: customerPhone, address: customerAddress },
+      bike: { model: selectedBike.model, variant: selectedBike.variant, chassis: selectedBike.chassis_no, engine: selectedBike.engine_no, reg: form.registration_no },
+      items: [{ name: `${selectedBike.model} ${selectedBike.variant ?? ""} (${selectedBike.color ?? ""})`, qty: 1, rate: subtotal, amount: subtotal }],
+      subtotal, discount: Number(form.discount || 0), tax: Number(form.tax || 0), total,
+      paymentMode: form.payment_mode, notes: form.notes,
+    });
+
+    setOpen(false);
+    setForm({ customer_id: "", new_name: "", new_phone: "", new_address: "", bike_id: "", sale_price: "", discount: "0", tax: "0", payment_mode: "cash", registration_no: "", notes: "" });
+    void load();
+  }
+
+  function reprint(r: any) {
+    setPrintData({
+      title: "Tax Invoice",
+      invoiceNo: r.invoice_no,
+      date: r.sold_at,
+      customer: { name: r.customers?.name ?? "—", phone: r.customers?.phone },
+      bike: { model: r.bike_model, variant: r.bike_variant, chassis: r.chassis_no, engine: r.engine_no, reg: r.registration_no },
+      items: [{ name: `${r.bike_model} ${r.bike_variant ?? ""}`, qty: 1, rate: Number(r.sale_price), amount: Number(r.sale_price) }],
+      subtotal: Number(r.sale_price), discount: Number(r.discount), tax: Number(r.tax), total: Number(r.total),
+      paymentMode: r.payment_mode, notes: r.notes,
+    });
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Bike Sales</h1>
+          <p className="text-sm text-muted-foreground">Bike bechi to yahan invoice nikalein</p>
+        </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> Nayi Sale</Button></DialogTrigger>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
+            <DialogHeader><DialogTitle>Bike Bechi Gayi — Invoice Generate Karein</DialogTitle></DialogHeader>
+            <form onSubmit={submit} className="space-y-4">
+              <div>
+                <Label>Customer</Label>
+                <Select value={form.customer_id} onValueChange={(v) => setForm({ ...form, customer_id: v })}>
+                  <SelectTrigger><SelectValue placeholder="Existing customer chunein ya naya add karein neeche" /></SelectTrigger>
+                  <SelectContent>{customers.map((c) => <SelectItem key={c.id} value={c.id}>{c.name} — {c.phone}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              {!form.customer_id && (
+                <div className="grid grid-cols-2 gap-3 border-l-2 border-primary pl-3">
+                  <div><Label>Naya Customer Naam *</Label><Input value={form.new_name} onChange={(e) => setForm({ ...form, new_name: e.target.value })} /></div>
+                  <div><Label>Phone *</Label><Input value={form.new_phone} onChange={(e) => setForm({ ...form, new_phone: e.target.value })} /></div>
+                  <div className="col-span-2"><Label>Address</Label><Input value={form.new_address} onChange={(e) => setForm({ ...form, new_address: e.target.value })} /></div>
+                </div>
+              )}
+              <div>
+                <Label>Bike (stock me se) *</Label>
+                <Select value={form.bike_id} onValueChange={(v) => setForm({ ...form, bike_id: v })}>
+                  <SelectTrigger><SelectValue placeholder="Bike chunein" /></SelectTrigger>
+                  <SelectContent>{bikes.map((b) => <SelectItem key={b.id} value={b.id}>{b.model} {b.variant} • {b.color} • {formatINR(b.price)}</SelectItem>)}</SelectContent>
+                </Select>
+                {bikes.length === 0 && <p className="text-xs text-warning mt-1">Pehle Stock me bike add karein</p>}
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div><Label>Sale Price *</Label><Input type="number" required value={form.sale_price} onChange={(e) => setForm({ ...form, sale_price: e.target.value })} /></div>
+                <div><Label>Discount</Label><Input type="number" value={form.discount} onChange={(e) => setForm({ ...form, discount: e.target.value })} /></div>
+                <div><Label>Tax/GST</Label><Input type="number" value={form.tax} onChange={(e) => setForm({ ...form, tax: e.target.value })} /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Payment Mode</Label>
+                  <Select value={form.payment_mode} onValueChange={(v) => setForm({ ...form, payment_mode: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="cash">Cash</SelectItem><SelectItem value="upi">UPI</SelectItem>
+                      <SelectItem value="card">Card</SelectItem><SelectItem value="finance">Finance/EMI</SelectItem>
+                      <SelectItem value="bank">Bank Transfer</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div><Label>Registration No</Label><Input value={form.registration_no} onChange={(e) => setForm({ ...form, registration_no: e.target.value })} placeholder="UP53 AB 1234" /></div>
+              </div>
+              <div><Label>Notes</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+              <div className="bg-accent rounded-md p-3 flex justify-between items-center">
+                <span className="text-sm">Total Payable</span>
+                <span className="text-xl font-bold text-primary">{formatINR(total)}</span>
+              </div>
+              <Button type="submit" className="w-full">Sale Complete + Invoice</Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <Card>
+        <CardHeader><CardTitle className="text-base">Recent Sales</CardTitle></CardHeader>
+        <CardContent>
+          <div className="overflow-auto">
+            <Table>
+              <TableHeader><TableRow><TableHead>Invoice</TableHead><TableHead>Date</TableHead><TableHead>Customer</TableHead><TableHead>Bike</TableHead><TableHead className="text-right">Total</TableHead><TableHead></TableHead></TableRow></TableHeader>
+              <TableBody>
+                {rows.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Koi sale nahi</TableCell></TableRow>}
+                {rows.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="font-mono text-xs">{r.invoice_no}</TableCell>
+                    <TableCell className="text-xs">{new Date(r.sold_at).toLocaleDateString()}</TableCell>
+                    <TableCell>{r.customers?.name ?? "—"}<div className="text-xs text-muted-foreground">{r.customers?.phone}</div></TableCell>
+                    <TableCell>{r.bike_model} <span className="text-xs text-muted-foreground">{r.bike_variant}</span></TableCell>
+                    <TableCell className="text-right font-semibold">{formatINR(r.total)}</TableCell>
+                    <TableCell><Button size="sm" variant="ghost" onClick={() => reprint(r)}><Printer className="h-4 w-4" /></Button></TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Dialog open={!!printData} onOpenChange={(o) => !o && setPrintData(null)}>
+        <DialogContent className="max-w-4xl max-h-[95vh] overflow-auto">
+          <DialogHeader className="no-print"><DialogTitle>Invoice Preview</DialogTitle></DialogHeader>
+          {printData && <Invoice ref={printRef} data={printData} />}
+          <div className="flex gap-2 justify-end no-print">
+            <Button variant="outline" onClick={() => setPrintData(null)}>Close</Button>
+            <Button onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

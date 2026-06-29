@@ -1,0 +1,113 @@
+import { createFileRoute, Outlet, redirect, useNavigate, Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
+  SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger,
+  SidebarHeader, SidebarFooter,
+} from "@/components/ui/sidebar";
+import { LayoutDashboard, Users, Bike, Wrench, Package, Receipt, Sparkles, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import logo from "@/assets/logo.png";
+import { SHOP } from "@/lib/shop";
+import { Toaster } from "@/components/ui/sonner";
+
+export const Route = createFileRoute("/_authenticated")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) throw redirect({ to: "/auth" });
+  },
+  component: Layout,
+});
+
+const items = [
+  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+  { title: "Bike Sale", url: "/sales", icon: Receipt },
+  { title: "Service", url: "/service", icon: Wrench },
+  { title: "Spares Bill", url: "/spares", icon: Package },
+  { title: "Stock", url: "/stock", icon: Bike },
+  { title: "Customers", url: "/customers", icon: Users },
+  { title: "AI Assistant", url: "/assistant", icon: Sparkles },
+];
+
+function Layout() {
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [email, setEmail] = useState<string>("");
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
+  }, []);
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
+
+  return (
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full bg-muted/30">
+        <Sidebar collapsible="icon">
+          <SidebarHeader className="p-3">
+            <div className="flex items-center gap-2">
+              <img src={logo} alt="" className="h-8 w-auto bg-white rounded p-1" width={400} height={200} />
+              <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
+                <p className="font-bold text-sm truncate">{SHOP.name}</p>
+                <p className="text-[10px] text-sidebar-foreground/60 truncate">Showroom Manager</p>
+              </div>
+            </div>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>Manage</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {items.map((item) => {
+                    const active = pathname === item.url || pathname.startsWith(item.url + "/");
+                    return (
+                      <SidebarMenuItem key={item.url}>
+                        <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
+                          <Link to={item.url}>
+                            <item.icon />
+                            <span>{item.title}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+          <SidebarFooter className="p-2">
+            <div className="text-[10px] text-sidebar-foreground/60 px-2 group-data-[collapsible=icon]:hidden truncate">
+              {email}
+            </div>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={signOut} tooltip="Logout">
+                  <LogOut />
+                  <span>Logout</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarFooter>
+        </Sidebar>
+        <div className="flex-1 flex flex-col min-w-0">
+          <header className="h-14 flex items-center gap-3 border-b bg-background px-4 sticky top-0 z-10">
+            <SidebarTrigger />
+            <div className="flex-1" />
+            <Button asChild size="sm" variant="outline">
+              <Link to="/assistant"><Sparkles className="h-4 w-4" /> Assistant</Link>
+            </Button>
+          </header>
+          <main className="flex-1 p-4 md:p-6">
+            <Outlet />
+          </main>
+        </div>
+        <Toaster richColors position="top-right" />
+      </div>
+    </SidebarProvider>
+  );
+}
