@@ -6,11 +6,13 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger,
   SidebarHeader, SidebarFooter,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, Users, Bike, Wrench, Package, Receipt, Sparkles, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, Bike, Wrench, Package, Receipt, Sparkles, LogOut, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo.png";
-import { SHOP } from "@/lib/shop";
+import { useShopSettings } from "@/hooks/useShopSettings";
+import { useMyRole } from "@/hooks/useMyRole";
 import { Toaster } from "@/components/ui/sonner";
+
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -35,6 +37,9 @@ function Layout() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [email, setEmail] = useState<string>("");
+  const { shop: SHOP } = useShopSettings();
+  const { role } = useMyRole();
+
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
@@ -51,7 +56,7 @@ function Layout() {
         <Sidebar collapsible="icon">
           <SidebarHeader className="p-3">
             <div className="flex items-center gap-2">
-              <img src={logo} alt="" className="h-8 w-auto bg-white rounded p-1" width={400} height={200} />
+              <img src={SHOP.logo_url || logo} alt="" className="h-8 w-auto bg-white rounded p-1" width={400} height={200} />
               <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
                 <p className="font-bold text-sm truncate">{SHOP.name}</p>
                 <p className="text-[10px] text-sidebar-foreground/60 truncate">Showroom Manager</p>
@@ -76,7 +81,18 @@ function Layout() {
                       </SidebarMenuItem>
                     );
                   })}
+                  {role === "owner" && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild isActive={pathname.startsWith("/owner")} tooltip="Owner">
+                        <Link to="/owner">
+                          <Crown />
+                          <span>Owner</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
                 </SidebarMenu>
+
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
