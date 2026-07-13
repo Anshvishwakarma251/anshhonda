@@ -81,7 +81,18 @@ function Layout() {
                       </SidebarMenuItem>
                     );
                   })}
+                  {role === "owner" && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton asChild isActive={pathname.startsWith("/owner")} tooltip="Owner">
+                        <Link to="/owner">
+                          <Crown />
+                          <span>Owner</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
                 </SidebarMenu>
+
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
