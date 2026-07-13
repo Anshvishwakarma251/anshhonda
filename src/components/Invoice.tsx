@@ -1,6 +1,8 @@
 import { forwardRef, type ReactNode } from "react";
 import logo from "@/assets/logo.png";
-import { SHOP, formatINR } from "@/lib/shop";
+import { formatINR } from "@/lib/shop";
+import { useShopSettings } from "@/hooks/useShopSettings";
+
 
 type Item = { name: string; qty?: number; rate?: number; amount: number };
 
@@ -21,11 +23,12 @@ export type InvoiceData = {
 
 export const Invoice = forwardRef<HTMLDivElement, { data: InvoiceData; extra?: ReactNode }>(
   function Invoice({ data, extra }, ref) {
+    const { shop: SHOP } = useShopSettings();
     return (
       <div ref={ref} className="print-area bg-white text-black p-8 max-w-3xl mx-auto" style={{ fontFamily: "system-ui, sans-serif" }}>
         <div className="flex items-start justify-between border-b-2 border-red-600 pb-4">
           <div className="flex items-center gap-3">
-            <img src={logo} alt="" className="h-16 w-auto" width={400} height={200} />
+            <img src={SHOP.logo_url || logo} alt="" className="h-16 w-auto" width={400} height={200} />
             <div>
               <h1 className="text-2xl font-bold text-red-600">{SHOP.name}</h1>
               <p className="text-xs text-gray-600">{SHOP.tagline}</p>
@@ -33,6 +36,7 @@ export const Invoice = forwardRef<HTMLDivElement, { data: InvoiceData; extra?: R
               <p className="text-xs text-gray-700">Contact: {SHOP.phone}</p>
             </div>
           </div>
+
           <div className="text-right">
             <h2 className="text-xl font-bold uppercase">{data.title}</h2>
             <p className="text-xs mt-1"><span className="text-gray-600">Invoice:</span> <b>{data.invoiceNo}</b></p>
