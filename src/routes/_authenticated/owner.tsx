@@ -281,7 +281,7 @@ function StaffTab({ currentUserId }: { currentUserId: string }) {
                     <p className="text-xs text-muted-foreground truncate">{u.email} {u.phone && `· ${u.phone}`}</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    {u.roles.map((r) => (
+                    {u.roles.map((r: string) => (
                       <Badge key={r} variant={r === "owner" ? "default" : "secondary"}>{r}</Badge>
                     ))}
                     {!isMe && (
