@@ -26,34 +26,34 @@ export const Invoice = forwardRef<HTMLDivElement, { data: InvoiceData; extra?: R
     const { shop: SHOP } = useShopSettings();
     return (
       <div ref={ref} className="print-area bg-white text-black p-8 max-w-3xl mx-auto" style={{ fontFamily: "system-ui, sans-serif" }}>
-        <div className="flex items-start justify-between border-b-2 border-red-600 pb-4">
+        <div className="flex items-start justify-between border-b-2 border-black pb-4">
           <div className="flex items-center gap-3">
-            <img src={SHOP.logo_url || logo} alt="" className="h-16 w-auto" width={400} height={200} />
+            <img src={SHOP.logo_url || logo} alt="" className="h-16 w-auto print:grayscale" width={400} height={200} />
             <div>
-              <h1 className="text-2xl font-bold text-red-600">{SHOP.name}</h1>
-              <p className="text-xs text-gray-600">{SHOP.tagline}</p>
-              <p className="text-xs text-gray-700 mt-1">{SHOP.address} {SHOP.landmark}</p>
-              <p className="text-xs text-gray-700">Contact: {SHOP.phone}</p>
+              <h1 className="text-2xl font-bold text-black">{SHOP.name}</h1>
+              <p className="text-xs text-black">{SHOP.tagline}</p>
+              <p className="text-xs text-black mt-1">{SHOP.address} {SHOP.landmark}</p>
+              <p className="text-xs text-black">Contact: {SHOP.phone}</p>
             </div>
           </div>
 
           <div className="text-right">
             <h2 className="text-xl font-bold uppercase">{data.title}</h2>
-            <p className="text-xs mt-1"><span className="text-gray-600">Invoice:</span> <b>{data.invoiceNo}</b></p>
-            <p className="text-xs"><span className="text-gray-600">Date:</span> {new Date(data.date).toLocaleDateString("en-IN")}</p>
+            <p className="text-xs mt-1"><span>Invoice:</span> <b>{data.invoiceNo}</b></p>
+            <p className="text-xs"><span>Date:</span> {new Date(data.date).toLocaleDateString("en-IN")}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4 mt-4 text-sm">
           <div>
-            <p className="text-gray-600 text-xs uppercase">Billed To</p>
+            <p className="text-black text-xs uppercase font-semibold">Billed To</p>
             <p className="font-semibold">{data.customer.name}</p>
-            {data.customer.phone && <p className="text-xs">📞 {data.customer.phone}</p>}
+            {data.customer.phone && <p className="text-xs">Ph: {data.customer.phone}</p>}
             {data.customer.address && <p className="text-xs">{data.customer.address}</p>}
           </div>
           {data.bike && (
             <div>
-              <p className="text-gray-600 text-xs uppercase">Vehicle Details</p>
+              <p className="text-black text-xs uppercase font-semibold">Vehicle Details</p>
               <p className="font-semibold">{data.bike.model} {data.bike.variant}</p>
               {data.bike.chassis && <p className="text-xs">Chassis: {data.bike.chassis}</p>}
               {data.bike.engine && <p className="text-xs">Engine: {data.bike.engine}</p>}
@@ -62,9 +62,9 @@ export const Invoice = forwardRef<HTMLDivElement, { data: InvoiceData; extra?: R
           )}
         </div>
 
-        <table className="w-full mt-6 text-sm">
+        <table className="w-full mt-6 text-sm border border-black">
           <thead>
-            <tr className="bg-red-600 text-white">
+            <tr className="bg-black text-white">
               <th className="text-left px-2 py-2">#</th>
               <th className="text-left px-2 py-2">Description</th>
               <th className="text-right px-2 py-2">Qty</th>
