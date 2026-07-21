@@ -29,7 +29,7 @@ function Sales() {
 
   const [form, setForm] = useState({
     customer_id: "", new_name: "", new_phone: "", new_address: "",
-    bike_id: "", sale_price: "", discount: "0", tax: "0", payment_mode: "cash", registration_no: "", notes: "",
+    bike_id: "", sale_price: "", discount: "0", gst_percent: "28", payment_mode: "cash", registration_no: "", notes: "",
   });
 
   async function load() {
@@ -48,7 +48,9 @@ function Sales() {
   }, [form.bike_id]); // eslint-disable-line
 
   const subtotal = Number(form.sale_price || 0);
-  const total = subtotal - Number(form.discount || 0) + Number(form.tax || 0);
+  const taxable = Math.max(0, subtotal - Number(form.discount || 0));
+  const tax = +(taxable * Number(form.gst_percent || 0) / 100).toFixed(2);
+  const total = taxable + tax;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
