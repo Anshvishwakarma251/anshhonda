@@ -93,7 +93,7 @@ export const Invoice = forwardRef<HTMLDivElement, { data: InvoiceData; extra?: R
             <div className="flex justify-between py-2 border-t-2 border-black mt-1 font-bold text-base">
               <span>TOTAL</span><span>{formatINR(data.total)}</span>
             </div>
-            {data.paymentMode && <div className="text-xs text-gray-600 mt-1">Payment: {data.paymentMode.toUpperCase()}</div>}
+            {data.paymentMode && <div className="text-xs text-black mt-1">Payment: {data.paymentMode.toUpperCase()}</div>}
           </div>
         </div>
 
