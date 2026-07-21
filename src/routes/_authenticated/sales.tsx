@@ -79,7 +79,7 @@ function Sales() {
       invoice_no, customer_id: customerId, bike_id: selectedBike.id,
       bike_model: selectedBike.model, bike_variant: selectedBike.variant,
       chassis_no: selectedBike.chassis_no, engine_no: selectedBike.engine_no,
-      sale_price: subtotal, discount: Number(form.discount || 0), tax: Number(form.tax || 0), total,
+      sale_price: subtotal, discount: Number(form.discount || 0), tax, total,
       payment_mode: form.payment_mode, registration_no: form.registration_no || null,
       notes: form.notes || null, created_by: (await supabase.auth.getUser()).data.user?.id,
     }).select().single();
