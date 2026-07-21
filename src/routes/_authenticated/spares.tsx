@@ -49,7 +49,9 @@ function SparesPage() {
   function removeLine(i: number) { setLines(lines.filter((_, x) => x !== i)); }
 
   const subtotal = lines.reduce((a, l) => a + l.qty * l.rate, 0);
-  const total = subtotal - Number(form.discount || 0);
+  const taxable = Math.max(0, subtotal - Number(form.discount || 0));
+  const tax = +(taxable * Number(form.gst_percent || 0) / 100).toFixed(2);
+  const total = taxable + tax;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
