@@ -153,9 +153,10 @@ function Sales() {
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div><Label>Sale Price *</Label><Input type="number" required value={form.sale_price} onChange={(e) => setForm({ ...form, sale_price: e.target.value })} /></div>
-                <div><Label>Discount</Label><Input type="number" value={form.discount} onChange={(e) => setForm({ ...form, discount: e.target.value })} /></div>
-                <div><Label>Tax/GST</Label><Input type="number" value={form.tax} onChange={(e) => setForm({ ...form, tax: e.target.value })} /></div>
+                <div><Label>Discount (₹)</Label><Input type="number" value={form.discount} onChange={(e) => setForm({ ...form, discount: e.target.value })} /></div>
+                <div><Label>GST %</Label><Input type="number" value={form.gst_percent} onChange={(e) => setForm({ ...form, gst_percent: e.target.value })} placeholder="28" /></div>
               </div>
+              <div className="bg-muted rounded-md p-2 text-xs flex justify-between"><span>GST Amount</span><span>{formatINR(tax)}</span></div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label>Payment Mode</Label>
