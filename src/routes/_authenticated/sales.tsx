@@ -95,12 +95,12 @@ function Sales() {
       customer: { name: customerName, phone: customerPhone, address: customerAddress },
       bike: { model: selectedBike.model, variant: selectedBike.variant, chassis: selectedBike.chassis_no, engine: selectedBike.engine_no, reg: form.registration_no },
       items: [{ name: `${selectedBike.model} ${selectedBike.variant ?? ""} (${selectedBike.color ?? ""})`, qty: 1, rate: subtotal, amount: subtotal }],
-      subtotal, discount: Number(form.discount || 0), tax: Number(form.tax || 0), total,
-      paymentMode: form.payment_mode, notes: form.notes,
+      subtotal: taxable, discount: Number(form.discount || 0), tax, total,
+      paymentMode: form.payment_mode, notes: form.notes ? `${form.notes} | GST @ ${form.gst_percent}%` : `GST @ ${form.gst_percent}%`,
     });
 
     setOpen(false);
-    setForm({ customer_id: "", new_name: "", new_phone: "", new_address: "", bike_id: "", sale_price: "", discount: "0", tax: "0", payment_mode: "cash", registration_no: "", notes: "" });
+    setForm({ customer_id: "", new_name: "", new_phone: "", new_address: "", bike_id: "", sale_price: "", discount: "0", gst_percent: "28", payment_mode: "cash", registration_no: "", notes: "" });
     void load();
   }
 
