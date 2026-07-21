@@ -26,7 +26,7 @@ function SparesPage() {
   const [open, setOpen] = useState(false);
   const [printData, setPrintData] = useState<InvoiceData | null>(null);
   const printRef = useRef<HTMLDivElement>(null);
-  const [form, setForm] = useState({ customer_name: "", customer_phone: "", discount: "0", payment_mode: "cash" });
+  const [form, setForm] = useState({ customer_name: "", customer_phone: "", discount: "0", gst_percent: "18", payment_mode: "cash" });
   const [lines, setLines] = useState<Line[]>([]);
 
   async function load() {
