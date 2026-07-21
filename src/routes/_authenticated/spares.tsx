@@ -76,11 +76,12 @@ function SparesPage() {
       title: "Spares Invoice", invoiceNo: invoice_no, date: sale.sold_at,
       customer: { name: form.customer_name, phone: form.customer_phone },
       items: lines.map((l) => ({ name: l.name, qty: l.qty, rate: l.rate, amount: l.qty * l.rate })),
-      subtotal, discount: Number(form.discount || 0), total, paymentMode: form.payment_mode,
+      subtotal: taxable, discount: Number(form.discount || 0), tax, total, paymentMode: form.payment_mode,
+      notes: `GST @ ${form.gst_percent}%`,
     });
 
     setOpen(false);
-    setForm({ customer_name: "", customer_phone: "", discount: "0", payment_mode: "cash" });
+    setForm({ customer_name: "", customer_phone: "", discount: "0", gst_percent: "18", payment_mode: "cash" });
     setLines([]);
     void load();
   }
