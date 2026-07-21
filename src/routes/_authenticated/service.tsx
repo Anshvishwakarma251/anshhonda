@@ -27,7 +27,7 @@ function ServicePage() {
   const printRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState({
     customer_name: "", customer_phone: "", bike_model: "", registration_no: "", km_reading: "",
-    service_type: "General Service", complaints: "", work_done: "", labor_cost: "0",
+    service_type: "General Service", complaints: "", work_done: "", labor_cost: "0", gst_percent: "18",
   });
   const [parts, setParts] = useState<PartLine[]>([]);
 
