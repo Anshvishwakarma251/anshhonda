@@ -26,7 +26,7 @@ function SparesPage() {
   const [open, setOpen] = useState(false);
   const [printData, setPrintData] = useState<InvoiceData | null>(null);
   const printRef = useRef<HTMLDivElement>(null);
-  const [form, setForm] = useState({ customer_name: "", customer_phone: "", discount: "0", payment_mode: "cash" });
+  const [form, setForm] = useState({ customer_name: "", customer_phone: "", discount: "0", gst_percent: "18", payment_mode: "cash" });
   const [lines, setLines] = useState<Line[]>([]);
 
   async function load() {
@@ -49,7 +49,9 @@ function SparesPage() {
   function removeLine(i: number) { setLines(lines.filter((_, x) => x !== i)); }
 
   const subtotal = lines.reduce((a, l) => a + l.qty * l.rate, 0);
-  const total = subtotal - Number(form.discount || 0);
+  const taxable = Math.max(0, subtotal - Number(form.discount || 0));
+  const tax = +(taxable * Number(form.gst_percent || 0) / 100).toFixed(2);
+  const total = taxable + tax;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -74,11 +76,12 @@ function SparesPage() {
       title: "Spares Invoice", invoiceNo: invoice_no, date: sale.sold_at,
       customer: { name: form.customer_name, phone: form.customer_phone },
       items: lines.map((l) => ({ name: l.name, qty: l.qty, rate: l.rate, amount: l.qty * l.rate })),
-      subtotal, discount: Number(form.discount || 0), total, paymentMode: form.payment_mode,
+      subtotal: taxable, discount: Number(form.discount || 0), tax, total, paymentMode: form.payment_mode,
+      notes: `GST @ ${form.gst_percent}%`,
     });
 
     setOpen(false);
-    setForm({ customer_name: "", customer_phone: "", discount: "0", payment_mode: "cash" });
+    setForm({ customer_name: "", customer_phone: "", discount: "0", gst_percent: "18", payment_mode: "cash" });
     setLines([]);
     void load();
   }
@@ -133,8 +136,9 @@ function SparesPage() {
                   </TableBody>
                 </Table>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 <div><Label>Discount</Label><Input type="number" value={form.discount} onChange={(e) => setForm({ ...form, discount: e.target.value })} /></div>
+                <div><Label>GST %</Label><Input type="number" value={form.gst_percent} onChange={(e) => setForm({ ...form, gst_percent: e.target.value })} placeholder="18" /></div>
                 <div>
                   <Label>Payment</Label>
                   <Select value={form.payment_mode} onValueChange={(v) => setForm({ ...form, payment_mode: v })}>
@@ -146,6 +150,7 @@ function SparesPage() {
               <div className="bg-accent rounded-md p-3 space-y-1 text-sm">
                 <div className="flex justify-between"><span>Subtotal</span><span>{formatINR(subtotal)}</span></div>
                 <div className="flex justify-between"><span>Discount</span><span>- {formatINR(form.discount)}</span></div>
+                <div className="flex justify-between"><span>GST ({form.gst_percent}%)</span><span>+ {formatINR(tax)}</span></div>
                 <div className="flex justify-between font-bold text-base border-t pt-1"><span>Total</span><span className="text-primary">{formatINR(total)}</span></div>
               </div>
               <Button type="submit" className="w-full">Bill Generate</Button>

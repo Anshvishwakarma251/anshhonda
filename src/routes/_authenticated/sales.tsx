@@ -29,7 +29,7 @@ function Sales() {
 
   const [form, setForm] = useState({
     customer_id: "", new_name: "", new_phone: "", new_address: "",
-    bike_id: "", sale_price: "", discount: "0", tax: "0", payment_mode: "cash", registration_no: "", notes: "",
+    bike_id: "", sale_price: "", discount: "0", gst_percent: "28", payment_mode: "cash", registration_no: "", notes: "",
   });
 
   async function load() {
@@ -48,7 +48,9 @@ function Sales() {
   }, [form.bike_id]); // eslint-disable-line
 
   const subtotal = Number(form.sale_price || 0);
-  const total = subtotal - Number(form.discount || 0) + Number(form.tax || 0);
+  const taxable = Math.max(0, subtotal - Number(form.discount || 0));
+  const tax = +(taxable * Number(form.gst_percent || 0) / 100).toFixed(2);
+  const total = taxable + tax;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -77,7 +79,7 @@ function Sales() {
       invoice_no, customer_id: customerId, bike_id: selectedBike.id,
       bike_model: selectedBike.model, bike_variant: selectedBike.variant,
       chassis_no: selectedBike.chassis_no, engine_no: selectedBike.engine_no,
-      sale_price: subtotal, discount: Number(form.discount || 0), tax: Number(form.tax || 0), total,
+      sale_price: subtotal, discount: Number(form.discount || 0), tax, total,
       payment_mode: form.payment_mode, registration_no: form.registration_no || null,
       notes: form.notes || null, created_by: (await supabase.auth.getUser()).data.user?.id,
     }).select().single();
@@ -93,12 +95,12 @@ function Sales() {
       customer: { name: customerName, phone: customerPhone, address: customerAddress },
       bike: { model: selectedBike.model, variant: selectedBike.variant, chassis: selectedBike.chassis_no, engine: selectedBike.engine_no, reg: form.registration_no },
       items: [{ name: `${selectedBike.model} ${selectedBike.variant ?? ""} (${selectedBike.color ?? ""})`, qty: 1, rate: subtotal, amount: subtotal }],
-      subtotal, discount: Number(form.discount || 0), tax: Number(form.tax || 0), total,
-      paymentMode: form.payment_mode, notes: form.notes,
+      subtotal: taxable, discount: Number(form.discount || 0), tax, total,
+      paymentMode: form.payment_mode, notes: form.notes ? `${form.notes} | GST @ ${form.gst_percent}%` : `GST @ ${form.gst_percent}%`,
     });
 
     setOpen(false);
-    setForm({ customer_id: "", new_name: "", new_phone: "", new_address: "", bike_id: "", sale_price: "", discount: "0", tax: "0", payment_mode: "cash", registration_no: "", notes: "" });
+    setForm({ customer_id: "", new_name: "", new_phone: "", new_address: "", bike_id: "", sale_price: "", discount: "0", gst_percent: "28", payment_mode: "cash", registration_no: "", notes: "" });
     void load();
   }
 
@@ -151,9 +153,10 @@ function Sales() {
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div><Label>Sale Price *</Label><Input type="number" required value={form.sale_price} onChange={(e) => setForm({ ...form, sale_price: e.target.value })} /></div>
-                <div><Label>Discount</Label><Input type="number" value={form.discount} onChange={(e) => setForm({ ...form, discount: e.target.value })} /></div>
-                <div><Label>Tax/GST</Label><Input type="number" value={form.tax} onChange={(e) => setForm({ ...form, tax: e.target.value })} /></div>
+                <div><Label>Discount (₹)</Label><Input type="number" value={form.discount} onChange={(e) => setForm({ ...form, discount: e.target.value })} /></div>
+                <div><Label>GST %</Label><Input type="number" value={form.gst_percent} onChange={(e) => setForm({ ...form, gst_percent: e.target.value })} placeholder="28" /></div>
               </div>
+              <div className="bg-muted rounded-md p-2 text-xs flex justify-between"><span>GST Amount</span><span>{formatINR(tax)}</span></div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label>Payment Mode</Label>

@@ -27,7 +27,7 @@ function ServicePage() {
   const printRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState({
     customer_name: "", customer_phone: "", bike_model: "", registration_no: "", km_reading: "",
-    service_type: "General Service", complaints: "", work_done: "", labor_cost: "0",
+    service_type: "General Service", complaints: "", work_done: "", labor_cost: "0", gst_percent: "18",
   });
   const [parts, setParts] = useState<PartLine[]>([]);
 
@@ -44,7 +44,9 @@ function ServicePage() {
   function removePart(i: number) { setParts(parts.filter((_, x) => x !== i)); }
 
   const partsCost = parts.reduce((a, p) => a + p.qty * p.rate, 0);
-  const total = partsCost + Number(form.labor_cost || 0);
+  const subtotal = partsCost + Number(form.labor_cost || 0);
+  const tax = +(subtotal * Number(form.gst_percent || 0) / 100).toFixed(2);
+  const total = subtotal + tax;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -84,11 +86,12 @@ function ServicePage() {
         ...parts.map((p) => ({ name: p.name, qty: p.qty, rate: p.rate, amount: p.qty * p.rate })),
         ...(Number(form.labor_cost) > 0 ? [{ name: `Labor — ${form.service_type}${form.work_done ? ": " + form.work_done : ""}`, qty: 1, rate: Number(form.labor_cost), amount: Number(form.labor_cost) }] : []),
       ],
-      subtotal: total, total, notes: form.complaints ? `Complaints: ${form.complaints}` : undefined,
+      subtotal, tax, total,
+      notes: `GST @ ${form.gst_percent}%${form.complaints ? " | Complaints: " + form.complaints : ""}`,
     });
 
     setOpen(false);
-    setForm({ customer_name: "", customer_phone: "", bike_model: "", registration_no: "", km_reading: "", service_type: "General Service", complaints: "", work_done: "", labor_cost: "0" });
+    setForm({ customer_name: "", customer_phone: "", bike_model: "", registration_no: "", km_reading: "", service_type: "General Service", complaints: "", work_done: "", labor_cost: "0", gst_percent: "18" });
     setParts([]);
     void load();
   }
@@ -146,11 +149,16 @@ function ServicePage() {
                 ))}
               </div>
 
-              <div><Label>Labor Charges (₹)</Label><Input type="number" value={form.labor_cost} onChange={(e) => setForm({ ...form, labor_cost: e.target.value })} /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Labor Charges (₹)</Label><Input type="number" value={form.labor_cost} onChange={(e) => setForm({ ...form, labor_cost: e.target.value })} /></div>
+                <div><Label>GST %</Label><Input type="number" value={form.gst_percent} onChange={(e) => setForm({ ...form, gst_percent: e.target.value })} placeholder="18" /></div>
+              </div>
 
               <div className="bg-accent rounded-md p-3 space-y-1 text-sm">
                 <div className="flex justify-between"><span>Parts Cost</span><span>{formatINR(partsCost)}</span></div>
                 <div className="flex justify-between"><span>Labor</span><span>{formatINR(form.labor_cost)}</span></div>
+                <div className="flex justify-between"><span>Subtotal</span><span>{formatINR(subtotal)}</span></div>
+                <div className="flex justify-between"><span>GST ({form.gst_percent}%)</span><span>+ {formatINR(tax)}</span></div>
                 <div className="flex justify-between font-bold text-base border-t pt-1"><span>Total</span><span className="text-primary">{formatINR(total)}</span></div>
               </div>
               <Button type="submit" className="w-full">Bill Generate Karein</Button>
