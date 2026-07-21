@@ -86,11 +86,12 @@ function ServicePage() {
         ...parts.map((p) => ({ name: p.name, qty: p.qty, rate: p.rate, amount: p.qty * p.rate })),
         ...(Number(form.labor_cost) > 0 ? [{ name: `Labor — ${form.service_type}${form.work_done ? ": " + form.work_done : ""}`, qty: 1, rate: Number(form.labor_cost), amount: Number(form.labor_cost) }] : []),
       ],
-      subtotal: total, total, notes: form.complaints ? `Complaints: ${form.complaints}` : undefined,
+      subtotal, tax, total,
+      notes: `GST @ ${form.gst_percent}%${form.complaints ? " | Complaints: " + form.complaints : ""}`,
     });
 
     setOpen(false);
-    setForm({ customer_name: "", customer_phone: "", bike_model: "", registration_no: "", km_reading: "", service_type: "General Service", complaints: "", work_done: "", labor_cost: "0" });
+    setForm({ customer_name: "", customer_phone: "", bike_model: "", registration_no: "", km_reading: "", service_type: "General Service", complaints: "", work_done: "", labor_cost: "0", gst_percent: "18" });
     setParts([]);
     void load();
   }
