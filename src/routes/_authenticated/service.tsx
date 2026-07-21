@@ -149,11 +149,16 @@ function ServicePage() {
                 ))}
               </div>
 
-              <div><Label>Labor Charges (₹)</Label><Input type="number" value={form.labor_cost} onChange={(e) => setForm({ ...form, labor_cost: e.target.value })} /></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div><Label>Labor Charges (₹)</Label><Input type="number" value={form.labor_cost} onChange={(e) => setForm({ ...form, labor_cost: e.target.value })} /></div>
+                <div><Label>GST %</Label><Input type="number" value={form.gst_percent} onChange={(e) => setForm({ ...form, gst_percent: e.target.value })} placeholder="18" /></div>
+              </div>
 
               <div className="bg-accent rounded-md p-3 space-y-1 text-sm">
                 <div className="flex justify-between"><span>Parts Cost</span><span>{formatINR(partsCost)}</span></div>
                 <div className="flex justify-between"><span>Labor</span><span>{formatINR(form.labor_cost)}</span></div>
+                <div className="flex justify-between"><span>Subtotal</span><span>{formatINR(subtotal)}</span></div>
+                <div className="flex justify-between"><span>GST ({form.gst_percent}%)</span><span>+ {formatINR(tax)}</span></div>
                 <div className="flex justify-between font-bold text-base border-t pt-1"><span>Total</span><span className="text-primary">{formatINR(total)}</span></div>
               </div>
               <Button type="submit" className="w-full">Bill Generate Karein</Button>
