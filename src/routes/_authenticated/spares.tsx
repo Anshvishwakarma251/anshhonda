@@ -136,8 +136,9 @@ function SparesPage() {
                   </TableBody>
                 </Table>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 <div><Label>Discount</Label><Input type="number" value={form.discount} onChange={(e) => setForm({ ...form, discount: e.target.value })} /></div>
+                <div><Label>GST %</Label><Input type="number" value={form.gst_percent} onChange={(e) => setForm({ ...form, gst_percent: e.target.value })} placeholder="18" /></div>
                 <div>
                   <Label>Payment</Label>
                   <Select value={form.payment_mode} onValueChange={(v) => setForm({ ...form, payment_mode: v })}>
@@ -149,6 +150,7 @@ function SparesPage() {
               <div className="bg-accent rounded-md p-3 space-y-1 text-sm">
                 <div className="flex justify-between"><span>Subtotal</span><span>{formatINR(subtotal)}</span></div>
                 <div className="flex justify-between"><span>Discount</span><span>- {formatINR(form.discount)}</span></div>
+                <div className="flex justify-between"><span>GST ({form.gst_percent}%)</span><span>+ {formatINR(tax)}</span></div>
                 <div className="flex justify-between font-bold text-base border-t pt-1"><span>Total</span><span className="text-primary">{formatINR(total)}</span></div>
               </div>
               <Button type="submit" className="w-full">Bill Generate</Button>
