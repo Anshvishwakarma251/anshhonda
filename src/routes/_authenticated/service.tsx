@@ -44,7 +44,9 @@ function ServicePage() {
   function removePart(i: number) { setParts(parts.filter((_, x) => x !== i)); }
 
   const partsCost = parts.reduce((a, p) => a + p.qty * p.rate, 0);
-  const total = partsCost + Number(form.labor_cost || 0);
+  const subtotal = partsCost + Number(form.labor_cost || 0);
+  const tax = +(subtotal * Number(form.gst_percent || 0) / 100).toFixed(2);
+  const total = subtotal + tax;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
