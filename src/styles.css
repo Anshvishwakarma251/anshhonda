@@ -123,15 +123,37 @@
 }
 
 @media print {
-  body * { visibility: hidden; }
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+  body * { visibility: hidden !important; }
+  /* Neutralize Radix Dialog transforms/fixed positioning so print-area lands on page */
+  body *:has(.print-area) {
+    transform: none !important;
+    position: static !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    inset: auto !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+  }
   .print-area, .print-area * {
-    visibility: visible;
+    visibility: visible !important;
     color: #000 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  .print-area { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; }
+  .print-area {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    background: #fff !important;
+  }
   .print-area thead tr { background: #000 !important; }
   .print-area thead th { color: #fff !important; }
-  .no-print { display: none !important; }
+  .no-print, [data-radix-dialog-overlay], [data-slot="dialog-overlay"] { display: none !important; }
 }
