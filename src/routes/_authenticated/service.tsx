@@ -191,7 +191,7 @@ function ServicePage() {
                     <TableCell>{r.bike_model}<div className="text-xs text-muted-foreground">{r.registration_no}</div></TableCell>
                     <TableCell className="text-xs">{r.service_type}</TableCell>
                     <TableCell className="text-right font-semibold">{formatINR(r.total)}</TableCell>
-                    <TableCell><Button size="sm" variant="ghost" onClick={() => reprint(r)}><Printer className="h-4 w-4" /></Button></TableCell>
+                    <TableCell className="text-right"><Button size="sm" variant="ghost" onClick={() => reprint(r)}><Printer className="h-4 w-4" /></Button><Button size="sm" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
