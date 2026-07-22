@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Search, Phone } from "lucide-react";
+import { Plus, Search, Phone, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/customers")({
@@ -38,6 +38,15 @@ function Customers() {
     if (error) return toast.error(error.message);
     toast.success("Customer add ho gaya");
     setOpen(false); setForm({ name: "", phone: "", email: "", address: "", notes: "" });
+    void load();
+  }
+
+  async function remove(r: any) {
+    if (r.bike_sales?.length) return toast.error("Is customer ki bike sales hain — pehle sales delete karein");
+    if (!confirm(`Delete customer "${r.name}"?`)) return;
+    const { error } = await supabase.from("customers").delete().eq("id", r.id);
+    if (error) return toast.error(error.message);
+    toast.success("Customer delete ho gaya");
     void load();
   }
 
@@ -77,10 +86,10 @@ function Customers() {
           <div className="overflow-auto">
             <Table>
               <TableHeader>
-                <TableRow><TableHead>Naam</TableHead><TableHead>Phone</TableHead><TableHead>Bike Purchased</TableHead><TableHead>Address</TableHead><TableHead>Joined</TableHead></TableRow>
+                <TableRow><TableHead>Naam</TableHead><TableHead>Phone</TableHead><TableHead>Bike Purchased</TableHead><TableHead>Address</TableHead><TableHead>Joined</TableHead><TableHead></TableHead></TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">Koi customer nahi mila</TableCell></TableRow>}
+                {filtered.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Koi customer nahi mila</TableCell></TableRow>}
                 {filtered.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-medium">{r.name}</TableCell>
@@ -88,6 +97,7 @@ function Customers() {
                     <TableCell className="text-sm">{r.bike_sales?.length ? r.bike_sales.map((b: any) => b.bike_model).join(", ") : <span className="text-muted-foreground">—</span>}</TableCell>
                     <TableCell className="text-xs text-muted-foreground max-w-xs truncate">{r.address || "—"}</TableCell>
                     <TableCell className="text-xs">{new Date(r.created_at).toLocaleDateString()}</TableCell>
+                    <TableCell><Button size="sm" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
