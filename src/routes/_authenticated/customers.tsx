@@ -41,6 +41,15 @@ function Customers() {
     void load();
   }
 
+  async function remove(r: any) {
+    if (r.bike_sales?.length) return toast.error("Is customer ki bike sales hain — pehle sales delete karein");
+    if (!confirm(`Delete customer "${r.name}"?`)) return;
+    const { error } = await supabase.from("customers").delete().eq("id", r.id);
+    if (error) return toast.error(error.message);
+    toast.success("Customer delete ho gaya");
+    void load();
+  }
+
   const filtered = rows.filter((r) => !q || r.name?.toLowerCase().includes(q.toLowerCase()) || r.phone?.includes(q));
 
   return (
