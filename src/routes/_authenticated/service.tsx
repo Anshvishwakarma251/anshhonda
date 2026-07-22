@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Printer, X } from "lucide-react";
+import { Plus, Printer, X, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatINR, genInvoiceNo } from "@/lib/shop";
 import { Invoice, type InvoiceData } from "@/components/Invoice";
@@ -110,6 +110,14 @@ function ServicePage() {
     });
   }
 
+  async function remove(r: any) {
+    if (!confirm(`Service bill ${r.invoice_no} delete karein?`)) return;
+    const { error } = await supabase.from("services").delete().eq("id", r.id);
+    if (error) return toast.error(error.message);
+    toast.success("Service delete ho gaya");
+    void load();
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
@@ -183,7 +191,7 @@ function ServicePage() {
                     <TableCell>{r.bike_model}<div className="text-xs text-muted-foreground">{r.registration_no}</div></TableCell>
                     <TableCell className="text-xs">{r.service_type}</TableCell>
                     <TableCell className="text-right font-semibold">{formatINR(r.total)}</TableCell>
-                    <TableCell><Button size="sm" variant="ghost" onClick={() => reprint(r)}><Printer className="h-4 w-4" /></Button></TableCell>
+                    <TableCell className="text-right"><Button size="sm" variant="ghost" onClick={() => reprint(r)}><Printer className="h-4 w-4" /></Button><Button size="sm" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
