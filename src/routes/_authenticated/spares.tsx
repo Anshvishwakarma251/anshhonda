@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Plus, Printer, X } from "lucide-react";
 import { toast } from "sonner";
+import { printNode } from "@/lib/printInvoice";
 import { formatINR, genInvoiceNo } from "@/lib/shop";
 import { Invoice, type InvoiceData } from "@/components/Invoice";
 
@@ -189,7 +190,7 @@ function SparesPage() {
           {printData && <Invoice ref={printRef} data={printData} />}
           <div className="flex gap-2 justify-end no-print">
             <Button variant="outline" onClick={() => setPrintData(null)}>Close</Button>
-            <Button onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</Button>
+            <Button onClick={() => printNode(printRef.current)}><Printer className="h-4 w-4" /> Print</Button>
           </div>
         </DialogContent>
       </Dialog>
