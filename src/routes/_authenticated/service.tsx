@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Printer, X } from "lucide-react";
+import { Plus, Printer, X, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatINR, genInvoiceNo } from "@/lib/shop";
 import { Invoice, type InvoiceData } from "@/components/Invoice";
