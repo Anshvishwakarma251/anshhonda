@@ -9,11 +9,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Printer } from "lucide-react";
+import { Download, Plus, Printer } from "lucide-react";
 import { toast } from "sonner";
+import { downloadInvoicePdf } from "@/lib/downloadInvoicePdf";
 import { printNode } from "@/lib/printInvoice";
 import { formatINR, genInvoiceNo } from "@/lib/shop";
 import { Invoice, type InvoiceData } from "@/components/Invoice";
+import { useShopSettings } from "@/hooks/useShopSettings";
 
 export const Route = createFileRoute("/_authenticated/sales")({
   component: Sales,
@@ -27,6 +29,7 @@ function Sales() {
   const [open, setOpen] = useState(false);
   const [printData, setPrintData] = useState<InvoiceData | null>(null);
   const printRef = useRef<HTMLDivElement>(null);
+  const { shop } = useShopSettings();
 
   const [form, setForm] = useState({
     customer_id: "", new_name: "", new_phone: "", new_address: "",
@@ -213,6 +216,7 @@ function Sales() {
           {printData && <Invoice ref={printRef} data={printData} />}
           <div className="flex gap-2 justify-end no-print">
             <Button variant="outline" onClick={() => setPrintData(null)}>Close</Button>
+            {printData && <Button variant="outline" onClick={() => downloadInvoicePdf(printData, shop)}><Download className="h-4 w-4" /> Download PDF</Button>}
             <Button onClick={() => printNode(printRef.current)}><Printer className="h-4 w-4" /> Print</Button>
           </div>
         </DialogContent>
