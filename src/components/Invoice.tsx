@@ -64,7 +64,7 @@ export const Invoice = forwardRef<HTMLDivElement, { data: InvoiceData; extra?: R
 
         <table className="w-full mt-6 text-sm border border-black">
           <thead>
-            <tr className="bg-black text-white">
+            <tr className="bg-white text-black border-b-2 border-black">
               <th className="text-left px-2 py-2">#</th>
               <th className="text-left px-2 py-2">Description</th>
               <th className="text-right px-2 py-2">Qty</th>

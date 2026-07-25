@@ -153,7 +153,7 @@
     width: 100% !important;
     background: #fff !important;
   }
-  .print-area thead tr { background: #000 !important; }
-  .print-area thead th { color: #fff !important; }
+  .print-area thead tr { background: #fff !important; border-bottom: 2px solid #000 !important; }
+  .print-area thead th { color: #000 !important; }
   .no-print, [data-radix-dialog-overlay], [data-slot="dialog-overlay"] { display: none !important; }
 }

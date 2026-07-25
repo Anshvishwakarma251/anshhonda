@@ -68,15 +68,20 @@ function cloneWithInlineStyles(source: HTMLElement) {
     cloneElement.style.setProperty("box-shadow", "none", "important");
     cloneElement.style.setProperty("transform", "none", "important");
     cloneElement.style.setProperty("visibility", "visible", "important");
+    cloneElement.style.setProperty("color", "#000", "important");
 
     if (sourceElement.tagName === "THEAD" || sourceElement.tagName === "TR" && sourceElement.closest("thead")) {
-      cloneElement.style.setProperty("background", "#000", "important");
-      cloneElement.style.setProperty("background-color", "#000", "important");
+      cloneElement.style.setProperty("background", "#fff", "important");
+      cloneElement.style.setProperty("background-color", "#fff", "important");
+      cloneElement.style.setProperty("border-bottom", "2px solid #000", "important");
     }
     if (sourceElement.tagName === "TH") {
-      cloneElement.style.setProperty("color", "#fff", "important");
+      cloneElement.style.setProperty("color", "#000", "important");
+      cloneElement.style.setProperty("font-weight", "700", "important");
     }
     if (sourceElement.tagName === "IMG") {
+      const image = sourceElement as HTMLImageElement;
+      (cloneElement as HTMLImageElement).src = image.src;
       cloneElement.style.setProperty("filter", "grayscale(100%)", "important");
       cloneElement.style.setProperty("max-width", "100%", "important");
     }
@@ -90,6 +95,44 @@ function cloneWithInlineStyles(source: HTMLElement) {
   clone.style.setProperty("margin", "0 auto", "important");
 
   return clone;
+}
+
+function writePrintDocument(doc: Document) {
+  doc.open();
+  doc.write(`<!doctype html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Invoice</title>
+        <style>
+          @page { size: A4; margin: 12mm; }
+          html, body { background: #fff !important; color: #000 !important; margin: 0; padding: 0; }
+          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
+          body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+          .print-toolbar { position: sticky; top: 0; z-index: 10; display: flex; justify-content: flex-end; gap: 8px; padding: 10px; background: #fff; border-bottom: 1px solid #000; }
+          .print-toolbar button { appearance: none; border: 1px solid #000; background: #fff; color: #000; border-radius: 4px; padding: 8px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+          .print-toolbar button:first-child { background: #000; color: #fff; }
+          #invoice-root { padding: 12px; }
+          table { border-collapse: collapse !important; width: 100% !important; }
+          thead, thead tr { background: #fff !important; color: #000 !important; border-bottom: 2px solid #000 !important; }
+          th { color: #000 !important; font-weight: 700 !important; }
+          img { filter: grayscale(100%) !important; }
+          @media print {
+            .print-toolbar { display: none !important; }
+            #invoice-root { padding: 0 !important; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="print-toolbar">
+          <button type="button" onclick="window.print()">Print / PDF</button>
+          <button type="button" onclick="window.close()">Close</button>
+        </div>
+        <main id="invoice-root"></main>
+      </body>
+    </html>`);
+  doc.close();
 }
 
 async function waitForPrintAssets(doc: Document) {
@@ -109,6 +152,22 @@ async function waitForPrintAssets(doc: Document) {
 
 export function printNode(node: HTMLElement | null) {
   if (!node) return;
+
+  const printable = cloneWithInlineStyles(node);
+  const popup = window.open("", "_blank", "width=900,height=1200");
+
+  if (popup?.document) {
+    writePrintDocument(popup.document);
+    popup.document.getElementById("invoice-root")?.appendChild(popup.document.importNode(printable, true));
+
+    void waitForPrintAssets(popup.document).then(() => {
+      window.setTimeout(() => {
+        popup.focus();
+        popup.print();
+      }, 250);
+    });
+    return;
+  }
 
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
@@ -130,30 +189,8 @@ export function printNode(node: HTMLElement | null) {
     return;
   }
 
-  const printable = cloneWithInlineStyles(node);
-
-  doc.open();
-  doc.write(`<!doctype html>
-    <html>
-      <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Invoice</title>
-        <style>
-          @page { size: A4; margin: 12mm; }
-          html, body { background: #fff !important; color: #000 !important; margin: 0; padding: 0; }
-          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-          body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-          table { border-collapse: collapse !important; width: 100% !important; }
-          thead, thead tr { background: #000 !important; color: #fff !important; }
-          th { color: #fff !important; }
-          img { filter: grayscale(100%) !important; }
-        </style>
-      </head>
-      <body></body>
-    </html>`);
-  doc.close();
-  doc.body.appendChild(doc.importNode(printable, true));
+  writePrintDocument(doc);
+  doc.getElementById("invoice-root")?.appendChild(doc.importNode(printable, true));
 
   let cleanupTimer = 0;
   const cleanup = () => {
