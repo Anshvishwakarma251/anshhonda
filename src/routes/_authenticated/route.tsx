@@ -23,14 +23,20 @@ export const Route = createFileRoute("/_authenticated")({
   component: Layout,
 });
 
-const items = [
+const staffItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Bike Sale", url: "/sales", icon: Receipt },
   { title: "Service", url: "/service", icon: Wrench },
+  { title: "Bookings", url: "/bookings", icon: CalendarCheck },
   { title: "Spares Bill", url: "/spares", icon: Package },
   { title: "Stock", url: "/stock", icon: Bike },
   { title: "Customers", url: "/customers", icon: Users },
   { title: "AI Assistant", url: "/assistant", icon: Sparkles },
+];
+
+const customerItems = [
+  { title: "Bikes & Price", url: "/bikes", icon: Bike },
+  { title: "Service Booking", url: "/my-bookings", icon: CalendarCheck },
 ];
 
 function Layout() {
@@ -38,12 +44,22 @@ function Layout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [email, setEmail] = useState<string>("");
   const { shop: SHOP } = useShopSettings();
-  const { role } = useMyRole();
-
+  const { role, isLoading: roleLoading } = useMyRole();
+  const isCustomer = role === "customer";
+  const items = isCustomer ? customerItems : staffItems;
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
   }, []);
+
+  useEffect(() => {
+    if (roleLoading || !isCustomer) return;
+    const allowed = ["/bikes", "/my-bookings"];
+    if (!allowed.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+      navigate({ to: "/bikes", replace: true });
+    }
+  }, [roleLoading, isCustomer, pathname, navigate]);
+
 
   async function signOut() {
     await supabase.auth.signOut();
