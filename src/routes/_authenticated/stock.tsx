@@ -98,6 +98,8 @@ function BikeStock() {
                   <div><Label>Chassis No</Label><Input value={form.chassis_no} onChange={(e) => setForm({ ...form, chassis_no: e.target.value })} /></div>
                   <div><Label>Engine No</Label><Input value={form.engine_no} onChange={(e) => setForm({ ...form, engine_no: e.target.value })} /></div>
                   <div className="col-span-2"><Label>Cost Price</Label><Input type="number" value={form.cost_price} onChange={(e) => setForm({ ...form, cost_price: e.target.value })} /></div>
+                  <div className="col-span-2"><Label>Bike Photo URL (customer ko dikhegi)</Label><Input value={form.photo_url} onChange={(e) => setForm({ ...form, photo_url: e.target.value })} placeholder="https://..." /></div>
+
                 </div>
                 <Button type="submit" className="w-full">Save</Button>
               </form>
