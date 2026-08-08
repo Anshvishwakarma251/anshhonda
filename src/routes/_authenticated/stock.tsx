@@ -105,9 +105,9 @@ function BikeStock() {
         <CardContent>
           <div className="overflow-auto">
             <Table>
-              <TableHeader><TableRow><TableHead>Model</TableHead><TableHead>Color</TableHead><TableHead>Chassis</TableHead><TableHead className="text-right">Price</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>Model</TableHead><TableHead>Color</TableHead><TableHead>Chassis</TableHead><TableHead className="text-right">Price</TableHead><TableHead>Status</TableHead><TableHead></TableHead></TableRow></TableHeader>
               <TableBody>
-                {rows.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">Stock khali hai</TableCell></TableRow>}
+                {rows.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Stock khali hai</TableCell></TableRow>}
                 {rows.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-medium">{r.model} <span className="text-xs text-muted-foreground">{r.variant}</span></TableCell>
@@ -115,6 +115,7 @@ function BikeStock() {
                     <TableCell className="font-mono text-xs">{r.chassis_no || "—"}</TableCell>
                     <TableCell className="text-right">{formatINR(r.price)}</TableCell>
                     <TableCell><Badge variant={r.status === "available" ? "default" : "secondary"}>{r.status}</Badge></TableCell>
+                    <TableCell><Button size="icon" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
