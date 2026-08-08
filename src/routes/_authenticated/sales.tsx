@@ -210,7 +210,7 @@ function Sales() {
                     <TableCell>{r.customers?.name ?? "—"}<div className="text-xs text-muted-foreground">{r.customers?.phone}</div></TableCell>
                     <TableCell>{r.bike_model} <span className="text-xs text-muted-foreground">{r.bike_variant}</span></TableCell>
                     <TableCell className="text-right font-semibold">{formatINR(r.total)}</TableCell>
-                    <TableCell><Button size="sm" variant="ghost" onClick={() => reprint(r)}><Printer className="h-4 w-4" /></Button></TableCell>
+                    <TableCell className="whitespace-nowrap"><Button size="icon" variant="ghost" onClick={() => reprint(r)}><Printer className="h-4 w-4" /></Button><Button size="icon" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
