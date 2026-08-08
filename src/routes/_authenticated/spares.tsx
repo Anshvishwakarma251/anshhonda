@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Download, Plus, Printer, X } from "lucide-react";
+import { Download, Plus, Printer, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { downloadInvoicePdf } from "@/lib/downloadInvoicePdf";
 import { printNode } from "@/lib/printInvoice";
@@ -100,6 +100,14 @@ function SparesPage() {
     });
   }
 
+  async function remove(r: any) {
+    if (!confirm(`Bill ${r.invoice_no} delete karein?`)) return;
+    const { error } = await supabase.from("spare_sales").delete().eq("id", r.id);
+    if (error) return toast.error(error.message);
+    toast.success("Bill record delete ho gaya");
+    void load();
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
@@ -178,7 +186,7 @@ function SparesPage() {
                     <TableCell>{r.customer_name}<div className="text-xs text-muted-foreground">{r.customer_phone}</div></TableCell>
                     <TableCell className="text-xs">{(r.items ?? []).length} item(s)</TableCell>
                     <TableCell className="text-right font-semibold">{formatINR(r.total)}</TableCell>
-                    <TableCell><Button size="sm" variant="ghost" onClick={() => reprint(r)}><Printer className="h-4 w-4" /></Button></TableCell>
+                    <TableCell className="whitespace-nowrap"><Button size="icon" variant="ghost" onClick={() => reprint(r)}><Printer className="h-4 w-4" /></Button><Button size="icon" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>

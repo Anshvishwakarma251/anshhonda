@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Plus, AlertTriangle } from "lucide-react";
+import { Plus, AlertTriangle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatINR } from "@/lib/shop";
 
@@ -61,6 +61,16 @@ function BikeStock() {
     void load();
   }
 
+  async function remove(r: any) {
+    if (!confirm(`${r.model} ko stock se delete karein?`)) return;
+    const { count } = await supabase.from("bike_sales").select("id", { count: "exact", head: true }).eq("bike_id", r.id);
+    if ((count ?? 0) > 0) return toast.error("Is bike ki sale record hai — pehle invoice delete karein");
+    const { error } = await supabase.from("bike_stock").delete().eq("id", r.id);
+    if (error) return toast.error(error.message);
+    toast.success("Bike delete ho gayi");
+    void load();
+  }
+
   const available = rows.filter((r) => r.status === "available");
   const sold = rows.filter((r) => r.status === "sold");
 
@@ -95,9 +105,9 @@ function BikeStock() {
         <CardContent>
           <div className="overflow-auto">
             <Table>
-              <TableHeader><TableRow><TableHead>Model</TableHead><TableHead>Color</TableHead><TableHead>Chassis</TableHead><TableHead className="text-right">Price</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>Model</TableHead><TableHead>Color</TableHead><TableHead>Chassis</TableHead><TableHead className="text-right">Price</TableHead><TableHead>Status</TableHead><TableHead></TableHead></TableRow></TableHeader>
               <TableBody>
-                {rows.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">Stock khali hai</TableCell></TableRow>}
+                {rows.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Stock khali hai</TableCell></TableRow>}
                 {rows.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-medium">{r.model} <span className="text-xs text-muted-foreground">{r.variant}</span></TableCell>
@@ -105,6 +115,7 @@ function BikeStock() {
                     <TableCell className="font-mono text-xs">{r.chassis_no || "—"}</TableCell>
                     <TableCell className="text-right">{formatINR(r.price)}</TableCell>
                     <TableCell><Badge variant={r.status === "available" ? "default" : "secondary"}>{r.status}</Badge></TableCell>
+                    <TableCell><Button size="icon" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -152,6 +163,14 @@ function SpareStock() {
     setOpen(false); void load();
   }
 
+  async function remove(r: any) {
+    if (!confirm(`${r.name} delete karein?`)) return;
+    const { error } = await supabase.from("spares_stock").delete().eq("id", r.id);
+    if (error) return toast.error(error.message);
+    toast.success("Spare part delete ho gaya");
+    void load();
+  }
+
   const totalValue = rows.reduce((a, r) => a + Number(r.quantity) * Number(r.unit_price), 0);
   const lowStock = rows.filter((r) => r.quantity <= r.min_quantity).length;
 
@@ -179,7 +198,7 @@ function SpareStock() {
                     <TableCell className="font-mono text-xs">{r.part_no || "—"}</TableCell>
                     <TableCell className="text-right">{r.quantity} {r.quantity <= r.min_quantity && <Badge variant="destructive" className="ml-1 text-[10px]">Low</Badge>}</TableCell>
                     <TableCell className="text-right">{formatINR(r.unit_price)}</TableCell>
-                    <TableCell><Button size="sm" variant="ghost" onClick={() => startEdit(r)}>Edit</Button></TableCell>
+                    <TableCell className="text-right whitespace-nowrap"><Button size="sm" variant="ghost" onClick={() => startEdit(r)}>Edit</Button><Button size="icon" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
