@@ -131,9 +131,12 @@ function Layout() {
           <header className="h-14 flex items-center gap-3 border-b bg-background px-4 sticky top-0 z-10">
             <SidebarTrigger />
             <div className="flex-1" />
-            <Button asChild size="sm" variant="outline">
-              <Link to="/assistant"><Sparkles className="h-4 w-4" /> Assistant</Link>
-            </Button>
+            {!isCustomer && (
+              <Button asChild size="sm" variant="outline">
+                <Link to="/assistant"><Sparkles className="h-4 w-4" /> Assistant</Link>
+              </Button>
+            )}
+
           </header>
           <main className="flex-1 p-4 md:p-6">
             <Outlet />
