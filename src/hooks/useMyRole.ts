@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
+export type Role = "owner" | "staff" | "customer" | null;
+
 export function useMyRole() {
+
   const q = useQuery({
     queryKey: ["my_role"],
     queryFn: async () => {
