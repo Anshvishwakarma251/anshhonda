@@ -75,13 +75,14 @@ function Layout() {
               <img src={SHOP.logo_url || logo} alt="" className="h-8 w-auto bg-white rounded p-1" width={400} height={200} />
               <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
                 <p className="font-bold text-sm truncate">{SHOP.name}</p>
-                <p className="text-[10px] text-sidebar-foreground/60 truncate">Showroom Manager</p>
+                <p className="text-[10px] text-sidebar-foreground/60 truncate">{isCustomer ? "Customer Portal" : "Showroom Manager"}</p>
               </div>
             </div>
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>Manage</SidebarGroupLabel>
+              <SidebarGroupLabel>{isCustomer ? "Menu" : "Manage"}</SidebarGroupLabel>
+
               <SidebarGroupContent>
                 <SidebarMenu>
                   {items.map((item) => {
