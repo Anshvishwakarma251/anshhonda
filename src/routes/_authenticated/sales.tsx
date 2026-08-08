@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Download, Plus, Printer } from "lucide-react";
+import { Download, Plus, Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { downloadInvoicePdf } from "@/lib/downloadInvoicePdf";
 import { printNode } from "@/lib/printInvoice";
@@ -119,6 +119,15 @@ function Sales() {
       subtotal: Number(r.sale_price), discount: Number(r.discount), tax: Number(r.tax), total: Number(r.total),
       paymentMode: r.payment_mode, notes: r.notes,
     });
+  }
+
+  async function remove(r: any) {
+    if (!confirm(`Invoice ${r.invoice_no} delete karein?`)) return;
+    const { error } = await supabase.from("bike_sales").delete().eq("id", r.id);
+    if (error) return toast.error(error.message);
+    if (r.bike_id) await supabase.from("bike_stock").update({ status: "available" }).eq("id", r.bike_id);
+    toast.success("Invoice record delete ho gaya");
+    void load();
   }
 
   return (
