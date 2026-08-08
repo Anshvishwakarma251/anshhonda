@@ -6,7 +6,7 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger,
   SidebarHeader, SidebarFooter,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, Users, Bike, Wrench, Package, Receipt, Sparkles, LogOut, Crown } from "lucide-react";
+import { LayoutDashboard, Users, Bike, Wrench, Package, Receipt, Sparkles, LogOut, Crown, CalendarCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo.png";
 import { useShopSettings } from "@/hooks/useShopSettings";
@@ -23,14 +23,20 @@ export const Route = createFileRoute("/_authenticated")({
   component: Layout,
 });
 
-const items = [
+const staffItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Bike Sale", url: "/sales", icon: Receipt },
   { title: "Service", url: "/service", icon: Wrench },
+  { title: "Bookings", url: "/bookings", icon: CalendarCheck },
   { title: "Spares Bill", url: "/spares", icon: Package },
   { title: "Stock", url: "/stock", icon: Bike },
   { title: "Customers", url: "/customers", icon: Users },
   { title: "AI Assistant", url: "/assistant", icon: Sparkles },
+];
+
+const customerItems = [
+  { title: "Bikes & Price", url: "/bikes", icon: Bike },
+  { title: "Service Booking", url: "/my-bookings", icon: CalendarCheck },
 ];
 
 function Layout() {
@@ -38,12 +44,22 @@ function Layout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [email, setEmail] = useState<string>("");
   const { shop: SHOP } = useShopSettings();
-  const { role } = useMyRole();
-
+  const { role, isLoading: roleLoading } = useMyRole();
+  const isCustomer = role === "customer";
+  const items = isCustomer ? customerItems : staffItems;
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
   }, []);
+
+  useEffect(() => {
+    if (roleLoading || !isCustomer) return;
+    const allowed = ["/bikes", "/my-bookings"];
+    if (!allowed.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+      navigate({ to: "/bikes", replace: true });
+    }
+  }, [roleLoading, isCustomer, pathname, navigate]);
+
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -59,13 +75,14 @@ function Layout() {
               <img src={SHOP.logo_url || logo} alt="" className="h-8 w-auto bg-white rounded p-1" width={400} height={200} />
               <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
                 <p className="font-bold text-sm truncate">{SHOP.name}</p>
-                <p className="text-[10px] text-sidebar-foreground/60 truncate">Showroom Manager</p>
+                <p className="text-[10px] text-sidebar-foreground/60 truncate">{isCustomer ? "Customer Portal" : "Showroom Manager"}</p>
               </div>
             </div>
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>Manage</SidebarGroupLabel>
+              <SidebarGroupLabel>{isCustomer ? "Menu" : "Manage"}</SidebarGroupLabel>
+
               <SidebarGroupContent>
                 <SidebarMenu>
                   {items.map((item) => {
@@ -114,9 +131,12 @@ function Layout() {
           <header className="h-14 flex items-center gap-3 border-b bg-background px-4 sticky top-0 z-10">
             <SidebarTrigger />
             <div className="flex-1" />
-            <Button asChild size="sm" variant="outline">
-              <Link to="/assistant"><Sparkles className="h-4 w-4" /> Assistant</Link>
-            </Button>
+            {!isCustomer && (
+              <Button asChild size="sm" variant="outline">
+                <Link to="/assistant"><Sparkles className="h-4 w-4" /> Assistant</Link>
+              </Button>
+            )}
+
           </header>
           <main className="flex-1 p-4 md:p-6">
             <Outlet />

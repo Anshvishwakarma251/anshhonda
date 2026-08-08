@@ -98,6 +98,7 @@ export type Database = {
           engine_no: string | null
           id: string
           model: string
+          photo_url: string | null
           price: number
           received_at: string | null
           status: string
@@ -111,6 +112,7 @@ export type Database = {
           engine_no?: string | null
           id?: string
           model: string
+          photo_url?: string | null
           price?: number
           received_at?: string | null
           status?: string
@@ -124,6 +126,7 @@ export type Database = {
           engine_no?: string | null
           id?: string
           model?: string
+          photo_url?: string | null
           price?: number
           received_at?: string | null
           status?: string
@@ -247,6 +250,51 @@ export type Database = {
           phone?: string | null
           photo_url?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      service_bookings: {
+        Row: {
+          bike_model: string
+          complaints: string | null
+          created_at: string
+          customer_name: string
+          id: string
+          phone: string
+          preferred_date: string
+          registration_no: string | null
+          staff_notes: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bike_model: string
+          complaints?: string | null
+          created_at?: string
+          customer_name: string
+          id?: string
+          phone: string
+          preferred_date: string
+          registration_no?: string | null
+          staff_notes?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bike_model?: string
+          complaints?: string | null
+          created_at?: string
+          customer_name?: string
+          id?: string
+          phone?: string
+          preferred_date?: string
+          registration_no?: string | null
+          staff_notes?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -455,6 +503,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      bike_catalog: {
+        Args: never
+        Returns: {
+          color: string
+          id: string
+          model: string
+          photo_url: string
+          price: number
+          status: string
+          variant: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -462,9 +522,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      app_role: "owner" | "staff"
+      app_role: "owner" | "staff" | "customer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -592,7 +653,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["owner", "staff"],
+      app_role: ["owner", "staff", "customer"],
     },
   },
 } as const
