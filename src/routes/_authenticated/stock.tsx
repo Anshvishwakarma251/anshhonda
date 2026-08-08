@@ -198,7 +198,7 @@ function SpareStock() {
                     <TableCell className="font-mono text-xs">{r.part_no || "—"}</TableCell>
                     <TableCell className="text-right">{r.quantity} {r.quantity <= r.min_quantity && <Badge variant="destructive" className="ml-1 text-[10px]">Low</Badge>}</TableCell>
                     <TableCell className="text-right">{formatINR(r.unit_price)}</TableCell>
-                    <TableCell><Button size="sm" variant="ghost" onClick={() => startEdit(r)}>Edit</Button></TableCell>
+                    <TableCell className="text-right whitespace-nowrap"><Button size="sm" variant="ghost" onClick={() => startEdit(r)}>Edit</Button><Button size="icon" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
