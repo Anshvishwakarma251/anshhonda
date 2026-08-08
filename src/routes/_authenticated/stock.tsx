@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Plus, AlertTriangle } from "lucide-react";
+import { Plus, AlertTriangle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatINR } from "@/lib/shop";
 
@@ -58,6 +58,16 @@ function BikeStock() {
     if (error) return toast.error(error.message);
     toast.success("Bike stock me add ho gayi");
     setOpen(false); setForm({ model: "", variant: "", color: "", chassis_no: "", engine_no: "", price: "", cost_price: "" });
+    void load();
+  }
+
+  async function remove(r: any) {
+    if (!confirm(`${r.model} ko stock se delete karein?`)) return;
+    const { count } = await supabase.from("bike_sales").select("id", { count: "exact", head: true }).eq("bike_id", r.id);
+    if ((count ?? 0) > 0) return toast.error("Is bike ki sale record hai — pehle invoice delete karein");
+    const { error } = await supabase.from("bike_stock").delete().eq("id", r.id);
+    if (error) return toast.error(error.message);
+    toast.success("Bike delete ho gayi");
     void load();
   }
 
