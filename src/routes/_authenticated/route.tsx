@@ -6,7 +6,7 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger,
   SidebarHeader, SidebarFooter,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, Users, Bike, Wrench, Package, Receipt, Sparkles, LogOut, Crown } from "lucide-react";
+import { LayoutDashboard, Users, Bike, Wrench, Package, Receipt, Sparkles, LogOut, Crown, CalendarCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo.png";
 import { useShopSettings } from "@/hooks/useShopSettings";
