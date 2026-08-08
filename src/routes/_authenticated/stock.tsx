@@ -163,6 +163,14 @@ function SpareStock() {
     setOpen(false); void load();
   }
 
+  async function remove(r: any) {
+    if (!confirm(`${r.name} delete karein?`)) return;
+    const { error } = await supabase.from("spares_stock").delete().eq("id", r.id);
+    if (error) return toast.error(error.message);
+    toast.success("Spare part delete ho gaya");
+    void load();
+  }
+
   const totalValue = rows.reduce((a, r) => a + Number(r.quantity) * Number(r.unit_price), 0);
   const lowStock = rows.filter((r) => r.quantity <= r.min_quantity).length;
 
