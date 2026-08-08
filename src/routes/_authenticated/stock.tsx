@@ -40,7 +40,7 @@ function Stock() {
 function BikeStock() {
   const [rows, setRows] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ model: "", variant: "", color: "", chassis_no: "", engine_no: "", price: "", cost_price: "" });
+  const [form, setForm] = useState({ model: "", variant: "", color: "", chassis_no: "", engine_no: "", price: "", cost_price: "", photo_url: "" });
 
   async function load() {
     const { data } = await supabase.from("bike_stock").select("*").order("created_at", { ascending: false });
@@ -54,12 +54,14 @@ function BikeStock() {
       model: form.model, variant: form.variant, color: form.color,
       chassis_no: form.chassis_no || null, engine_no: form.engine_no || null,
       price: Number(form.price || 0), cost_price: Number(form.cost_price || 0),
+      photo_url: form.photo_url || null,
     });
     if (error) return toast.error(error.message);
     toast.success("Bike stock me add ho gayi");
-    setOpen(false); setForm({ model: "", variant: "", color: "", chassis_no: "", engine_no: "", price: "", cost_price: "" });
+    setOpen(false); setForm({ model: "", variant: "", color: "", chassis_no: "", engine_no: "", price: "", cost_price: "", photo_url: "" });
     void load();
   }
+
 
   async function remove(r: any) {
     if (!confirm(`${r.model} ko stock se delete karein?`)) return;
