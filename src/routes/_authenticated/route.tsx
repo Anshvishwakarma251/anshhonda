@@ -6,8 +6,9 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger,
   SidebarHeader, SidebarFooter,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, Users, Bike, Wrench, Package, Receipt, Sparkles, LogOut, Crown, CalendarCheck } from "lucide-react";
+import { LayoutDashboard, Users, Bike, Wrench, Package, Receipt, Sparkles, LogOut, Crown, CalendarCheck, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
 import logo from "@/assets/logo.png";
 import { useShopSettings } from "@/hooks/useShopSettings";
 import { useMyRole } from "@/hooks/useMyRole";
@@ -119,7 +120,18 @@ function Layout() {
             </div>
             <SidebarMenu>
               <SidebarMenuItem>
+                <ChangePasswordDialog
+                  trigger={
+                    <SidebarMenuButton tooltip="Password Change">
+                      <KeyRound />
+                      <span>Password Change</span>
+                    </SidebarMenuButton>
+                  }
+                />
+              </SidebarMenuItem>
+              <SidebarMenuItem>
                 <SidebarMenuButton onClick={signOut} tooltip="Logout">
+
                   <LogOut />
                   <span>Logout</span>
                 </SidebarMenuButton>
