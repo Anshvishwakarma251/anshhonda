@@ -55,11 +55,13 @@ function BikesPage() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {rows.map((b) => (
+        {rows.map((b) => {
+          const photo = b.photo_url || bikeImageFor(b.model, b.variant);
+          return (
           <Card key={b.id} className="overflow-hidden">
             <div className="aspect-[4/3] bg-muted flex items-center justify-center">
-              {b.photo_url ? (
-                <img src={b.photo_url} alt={`${b.model} ${b.variant ?? ""}`} loading="lazy" className="h-full w-full object-cover" />
+              {photo ? (
+                <img src={photo} alt={`${b.model} ${b.variant ?? ""}`} loading="lazy" width={1024} height={768} className="h-full w-full object-cover" />
               ) : (
                 <Bike className="h-10 w-10 text-muted-foreground" />
               )}
