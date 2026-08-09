@@ -21,6 +21,18 @@ const RULES: { keys: string[]; url: string }[] = [
   { keys: ["hornet", "cb 200", "cb200", "sp 160", "sp160"], url: hornet.url },
 ];
 
+/** Showroom ke saare Honda models (stock me na ho tab bhi dikhane ke liye). */
+export const HONDA_MODELS: { model: string; variant: string; url: string }[] = [
+  { model: "Honda SP 125", variant: "125cc Bike", url: sp125.url },
+  { model: "Honda Shine 100", variant: "100cc Bike", url: shine100.url },
+  { model: "Honda Shine 125", variant: "125cc Bike", url: shine125.url },
+  { model: "Honda Unicorn", variant: "160cc Bike", url: unicorn.url },
+  { model: "Honda SP 160 / Hornet 2.0", variant: "160-184cc Bike", url: hornet.url },
+  { model: "Honda Activa H-Smart", variant: "110cc Scooter", url: activaHsmart.url },
+  { model: "Honda Activa 125", variant: "125cc Scooter", url: activa125.url },
+  { model: "Honda Dio 125", variant: "125cc Scooter", url: dio.url },
+];
+
 export function bikeImageFor(model?: string | null, variant?: string | null): string | null {
   const text = `${model ?? ""} ${variant ?? ""}`.toLowerCase().replace(/\s+/g, " ").trim();
   if (!text) return null;
