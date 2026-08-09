@@ -75,7 +75,8 @@ function BikesPage() {
               <p className="text-lg font-bold text-primary">{formatINR(b.price)}</p>
             </CardContent>
           </Card>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
