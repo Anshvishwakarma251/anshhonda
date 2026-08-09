@@ -5,7 +5,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Bike } from "lucide-react";
 import { formatINR } from "@/lib/shop";
-import { bikeImageFor } from "@/lib/bikeImages";
+import { bikeImageFor, HONDA_MODELS } from "@/lib/bikeImages";
+import { SHOP } from "@/lib/shop";
+
 
 export const Route = createFileRoute("/_authenticated/bikes")({
   component: BikesPage,
@@ -78,6 +80,33 @@ function BikesPage() {
           );
         })}
       </div>
+
+      <div className="pt-4 space-y-4">
+        <div>
+          <h2 className="text-xl font-bold">Saare Honda Models</h2>
+          <p className="text-sm text-muted-foreground">
+            Ye sabhi models hum deal karte hain. Price aur availability ke liye call karein: {SHOP.phone}
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {HONDA_MODELS.map((m) => (
+            <Card key={m.model} className="overflow-hidden">
+              <div className="aspect-[4/3] bg-muted">
+                <img src={m.url} alt={m.model} loading="lazy" width={1024} height={768} className="h-full w-full object-cover" />
+              </div>
+              <CardContent className="p-4 space-y-1">
+                <p className="font-semibold">{m.model}</p>
+                <p className="text-xs text-muted-foreground">{m.variant}</p>
+                <a href={`tel:${SHOP.phone}`} className="text-sm font-medium text-primary underline">
+                  Price puchhein
+                </a>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
     </div>
+
   );
 }
