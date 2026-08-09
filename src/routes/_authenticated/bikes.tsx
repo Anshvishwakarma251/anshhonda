@@ -5,7 +5,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Bike } from "lucide-react";
 import { formatINR } from "@/lib/shop";
-import { bikeImageFor } from "@/lib/bikeImages";
+import { bikeImageFor, HONDA_MODELS } from "@/lib/bikeImages";
+import { SHOP } from "@/lib/shop";
+
 
 export const Route = createFileRoute("/_authenticated/bikes")({
   component: BikesPage,
