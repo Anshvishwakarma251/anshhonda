@@ -120,7 +120,18 @@ function Layout() {
             </div>
             <SidebarMenu>
               <SidebarMenuItem>
+                <ChangePasswordDialog
+                  trigger={
+                    <SidebarMenuButton tooltip="Password Change">
+                      <KeyRound />
+                      <span>Password Change</span>
+                    </SidebarMenuButton>
+                  }
+                />
+              </SidebarMenuItem>
+              <SidebarMenuItem>
                 <SidebarMenuButton onClick={signOut} tooltip="Logout">
+
                   <LogOut />
                   <span>Logout</span>
                 </SidebarMenuButton>
