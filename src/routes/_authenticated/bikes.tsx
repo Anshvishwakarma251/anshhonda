@@ -37,6 +37,7 @@ type CatalogBike = {
 
 function BikesPage() {
   const [rows, setRows] = useState<CatalogBike[]>([]);
+  const [models, setModels] = useState<ModelRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -44,7 +45,17 @@ function BikesPage() {
       setRows((data as CatalogBike[]) ?? []);
       setLoading(false);
     });
+    supabase
+      .from("model_catalog")
+      .select("*")
+      .order("available", { ascending: false })
+      .order("sort_order", { ascending: true })
+      .then(({ data }) => {
+        setModels(((data ?? []) as ModelRow[]).map((m) => ({ ...m, colors: m.colors ?? [] })));
+      });
   }, []);
+
+
 
   return (
     <div className="space-y-4">
