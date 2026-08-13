@@ -223,6 +223,45 @@ export type Database = {
         }
         Relationships: []
       }
+      model_catalog: {
+        Row: {
+          available: boolean
+          colors: string[]
+          created_at: string
+          id: string
+          model: string
+          photo_url: string | null
+          price: number | null
+          sort_order: number
+          updated_at: string
+          variant: string | null
+        }
+        Insert: {
+          available?: boolean
+          colors?: string[]
+          created_at?: string
+          id?: string
+          model: string
+          photo_url?: string | null
+          price?: number | null
+          sort_order?: number
+          updated_at?: string
+          variant?: string | null
+        }
+        Update: {
+          available?: boolean
+          colors?: string[]
+          created_at?: string
+          id?: string
+          model?: string
+          photo_url?: string | null
+          price?: number | null
+          sort_order?: number
+          updated_at?: string
+          variant?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
