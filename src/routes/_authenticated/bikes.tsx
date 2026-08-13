@@ -85,27 +85,63 @@ function BikesPage() {
         <div>
           <h2 className="text-xl font-bold">Saare Honda Models</h2>
           <p className="text-sm text-muted-foreground">
-            Ye sabhi models hum deal karte hain. Price aur availability ke liye call karein: {SHOP.phone}
+            Colour aur availability showroom se update hoti hai. Call: {SHOP.phone}
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {HONDA_MODELS.map((m) => (
-            <Card key={m.model} className="overflow-hidden">
-              <div className="aspect-[4/3] bg-white">
-                <img src={m.url} alt={m.model} loading="lazy" width={1024} height={768} className="h-full w-full object-contain p-2" />
-              </div>
-              <CardContent className="p-4 space-y-1">
-                <p className="font-semibold">{m.model}</p>
-                <p className="text-xs text-muted-foreground">{m.variant}</p>
-                <a href={`tel:${SHOP.phone}`} className="text-sm font-medium text-primary underline">
-                  Price puchhein
-                </a>
-              </CardContent>
-            </Card>
-          ))}
+          {models.map((m) => {
+            const photo = m.photo_url || bikeImageFor(m.model, m.variant);
+            return (
+              <Card key={m.id} className={`overflow-hidden ${m.available ? "" : "opacity-70"}`}>
+                <div className="aspect-[4/3] bg-white relative">
+                  {photo ? (
+                    <img
+                      src={photo}
+                      alt={m.model}
+                      loading="lazy"
+                      width={1024}
+                      height={768}
+                      className={`h-full w-full object-contain p-2 ${m.available ? "" : "grayscale"}`}
+                    />
+                  ) : (
+                    <div className="h-full w-full flex items-center justify-center">
+                      <Bike className="h-10 w-10 text-muted-foreground" />
+                    </div>
+                  )}
+                  <Badge
+                    variant={m.available ? "default" : "secondary"}
+                    className="absolute top-2 right-2"
+                  >
+                    {m.available ? "Available" : "Unavailable"}
+                  </Badge>
+                </div>
+                <CardContent className="p-4 space-y-2">
+                  <p className="font-semibold">{m.model}</p>
+                  <p className="text-xs text-muted-foreground">{m.variant || "Standard"}</p>
+                  {m.colors?.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {m.colors.map((c) => (
+                        <Badge key={c} variant="outline" className="text-xs font-normal">
+                          {c}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                  {m.price ? (
+                    <p className="text-lg font-bold text-primary">{formatINR(m.price)}</p>
+                  ) : (
+                    <a href={`tel:${SHOP.phone}`} className="text-sm font-medium text-primary underline">
+                      Price puchhein
+                    </a>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
+
     </div>
 
   );
