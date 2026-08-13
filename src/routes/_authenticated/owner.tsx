@@ -50,10 +50,11 @@ function OwnerPage() {
       </div>
 
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid grid-cols-4 w-full max-w-2xl">
+        <TabsList className="grid grid-cols-5 w-full max-w-3xl">
           <TabsTrigger value="profile"><User className="h-4 w-4 mr-1" /> Profile</TabsTrigger>
           <TabsTrigger value="reports"><BarChart3 className="h-4 w-4 mr-1" /> Reports</TabsTrigger>
           <TabsTrigger value="staff"><Users className="h-4 w-4 mr-1" /> Staff</TabsTrigger>
+          <TabsTrigger value="models"><Bike className="h-4 w-4 mr-1" /> Models</TabsTrigger>
           <TabsTrigger value="settings"><Store className="h-4 w-4 mr-1" /> Shop</TabsTrigger>
         </TabsList>
 
@@ -66,10 +67,14 @@ function OwnerPage() {
         <TabsContent value="staff" className="mt-4">
           <StaffTab currentUserId={userId!} />
         </TabsContent>
+        <TabsContent value="models" className="mt-4">
+          <ModelCatalogTab />
+        </TabsContent>
         <TabsContent value="settings" className="mt-4">
           <ShopSettingsTab />
         </TabsContent>
       </Tabs>
+
     </div>
   );
 }
