@@ -236,6 +236,13 @@ function BikesPage() {
         url={view3d?.url ?? null}
         poster={view3d?.poster}
       />
+
+      <BikeGalleryDialog
+        open={!!gallery}
+        onOpenChange={(v) => !v && setGallery(null)}
+        title={gallery?.title ?? ""}
+        photos={gallery?.photos ?? []}
+      />
     </div>
 
   );
