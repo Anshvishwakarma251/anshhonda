@@ -18,6 +18,7 @@ export type ModelRow = {
   price: number | null;
   available: boolean;
   photo_url: string | null;
+  photos?: string[] | null;
   model_3d_url?: string | null;
   sort_order: number;
 };
