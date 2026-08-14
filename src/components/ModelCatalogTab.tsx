@@ -18,6 +18,7 @@ export type ModelRow = {
   price: number | null;
   available: boolean;
   photo_url: string | null;
+  model_3d_url?: string | null;
   sort_order: number;
 };
 
@@ -55,7 +56,8 @@ export function ModelCatalogTab() {
         price: row.price,
         available: row.available,
         photo_url: row.photo_url,
-      })
+        model_3d_url: row.model_3d_url ?? null,
+      } as any)
       .eq("id", row.id);
     setSavingId(null);
     if (error) toast.error(error.message);
@@ -198,6 +200,14 @@ export function ModelCatalogTab() {
                       value={row.photo_url ?? ""}
                       placeholder="https://..."
                       onChange={(e) => patch(row.id, { photo_url: e.target.value || null })}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">3D Model URL (.glb / .gltf)</Label>
+                    <Input
+                      value={row.model_3d_url ?? ""}
+                      placeholder="https://.../bike.glb"
+                      onChange={(e) => patch(row.id, { model_3d_url: e.target.value || null })}
                     />
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
