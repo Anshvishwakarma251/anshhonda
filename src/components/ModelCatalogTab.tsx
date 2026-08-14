@@ -57,6 +57,7 @@ export function ModelCatalogTab() {
         price: row.price,
         available: row.available,
         photo_url: row.photo_url,
+        photos: row.photos ?? [],
         model_3d_url: row.model_3d_url ?? null,
       } as any)
       .eq("id", row.id);
