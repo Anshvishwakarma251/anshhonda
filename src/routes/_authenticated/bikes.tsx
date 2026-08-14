@@ -43,6 +43,7 @@ function BikesPage() {
   const [models, setModels] = useState<ModelRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [view3d, setView3d] = useState<{ title: string; url: string | null; poster?: string | null } | null>(null);
+  const [gallery, setGallery] = useState<{ title: string; photos: string[] } | null>(null);
 
   useEffect(() => {
     supabase.rpc("bike_catalog").then(({ data }) => {
@@ -55,9 +56,19 @@ function BikesPage() {
       .order("available", { ascending: false })
       .order("sort_order", { ascending: true })
       .then(({ data }) => {
-        setModels(((data ?? []) as ModelRow[]).map((m) => ({ ...m, colors: m.colors ?? [] })));
+        setModels(
+          ((data ?? []) as ModelRow[]).map((m) => ({ ...m, colors: m.colors ?? [], photos: m.photos ?? [] })),
+        );
       });
   }, []);
+
+  const photosFor = (model: string, fallback: string | null | undefined) => {
+    const m = models.find((x) => x.model.toLowerCase().trim() === model.toLowerCase().trim());
+    const list = [...(m?.photos ?? [])];
+    if (m?.photo_url) list.unshift(m.photo_url);
+    if (fallback) list.unshift(fallback);
+    return Array.from(new Set(list.filter(Boolean)));
+  };
 
 
 
