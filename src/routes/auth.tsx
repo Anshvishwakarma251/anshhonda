@@ -65,7 +65,7 @@ function AuthPage() {
         <Card className="shadow-xl border-2">
           <CardHeader>
             <CardTitle>Showroom Manager</CardTitle>
-            <CardDescription>Apne staff account se login karein</CardDescription>
+            <CardDescription>Apne account se login karein</CardDescription>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="signin">
