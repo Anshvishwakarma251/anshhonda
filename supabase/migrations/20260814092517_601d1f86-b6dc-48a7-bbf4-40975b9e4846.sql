@@ -1,0 +1,1 @@
+ALTER TABLE public.model_catalog ADD COLUMN IF NOT EXISTS model_3d_url text;
