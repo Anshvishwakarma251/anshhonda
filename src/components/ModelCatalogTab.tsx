@@ -35,7 +35,7 @@ export function ModelCatalogTab() {
       .select("*")
       .order("sort_order", { ascending: true });
     if (error) toast.error(error.message);
-    setRows(((data ?? []) as ModelRow[]).map((r) => ({ ...r, colors: r.colors ?? [] })));
+    setRows(((data ?? []) as ModelRow[]).map((r) => ({ ...r, colors: r.colors ?? [], photos: r.photos ?? [] })));
     setLoading(false);
   };
 
