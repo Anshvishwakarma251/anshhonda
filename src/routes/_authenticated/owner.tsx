@@ -248,6 +248,9 @@ function StaffTab({ currentUserId }: { currentUserId: string }) {
     },
   });
 
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const removeUser = useServerFn(deleteAppUser);
+
   async function promote(uid: string) {
     const { error } = await supabase.from("user_roles").insert({ user_id: uid, role: "owner" });
     if (error) return toast.error(error.message);
@@ -260,6 +263,20 @@ function StaffTab({ currentUserId }: { currentUserId: string }) {
     toast.success("Owner role removed");
     qc.invalidateQueries({ queryKey: ["staff_list"] });
   }
+  async function removeAccount(uid: string, label: string) {
+    if (!confirm(`"${label}" ka account permanently delete karein?`)) return;
+    setDeleting(uid);
+    try {
+      await removeUser({ data: { userId: uid } });
+      toast.success("User delete ho gaya");
+      qc.invalidateQueries({ queryKey: ["staff_list"] });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Delete fail hua");
+    } finally {
+      setDeleting(null);
+    }
+  }
+
 
   return (
     <Card>
