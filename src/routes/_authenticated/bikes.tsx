@@ -138,9 +138,6 @@ function BikesPage() {
           </Card>
           );
         })}
-          </Card>
-          );
-        })}
       </div>
 
       <div className="pt-4 space-y-4">
