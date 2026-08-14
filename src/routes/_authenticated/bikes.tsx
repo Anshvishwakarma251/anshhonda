@@ -87,15 +87,21 @@ function BikesPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((b) => {
           const photo = b.photo_url || bikeImageFor(b.model, b.variant);
+          const gPhotos = photosFor(b.model, photo);
           return (
           <Card key={b.id} className="overflow-hidden">
-            <div className="aspect-[4/3] bg-white flex items-center justify-center">
+            <button
+              type="button"
+              className="aspect-[4/3] w-full bg-white flex items-center justify-center"
+              onClick={() => gPhotos.length && setGallery({ title: b.model, photos: gPhotos })}
+              aria-label={`${b.model} photos`}
+            >
               {photo ? (
                 <img src={photo} alt={`${b.model} ${b.variant ?? ""}`} loading="lazy" width={1024} height={768} className="h-full w-full object-contain p-2" />
               ) : (
                 <Bike className="h-10 w-10 text-muted-foreground" />
               )}
-            </div>
+            </button>
             <CardContent className="p-4 space-y-1">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-semibold">{b.model}</p>
@@ -103,6 +109,16 @@ function BikesPage() {
               </div>
               <p className="text-xs text-muted-foreground">{b.variant || "Standard"}</p>
               <p className="text-lg font-bold text-primary">{formatINR(b.price)}</p>
+              {gPhotos.length > 1 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="w-full mt-1"
+                  onClick={() => setGallery({ title: b.model, photos: gPhotos })}
+                >
+                  <Images className="h-4 w-4 mr-1" /> Photos ({gPhotos.length})
+                </Button>
+              )}
               {(() => {
                 const m3d = models.find(
                   (m) => m.model.toLowerCase().trim() === b.model.toLowerCase().trim(),
@@ -119,6 +135,9 @@ function BikesPage() {
                 ) : null;
               })()}
             </CardContent>
+          </Card>
+          );
+        })}
           </Card>
           );
         })}
