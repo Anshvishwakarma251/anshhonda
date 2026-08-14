@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Bike, Box } from "lucide-react";
+import { Bike, Box, Images } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Bike3DDialog } from "@/components/Bike3DDialog";
+import { BikeGalleryDialog } from "@/components/BikeGalleryDialog";
 import { formatINR } from "@/lib/shop";
 import { bikeImageFor } from "@/lib/bikeImages";
 import type { ModelRow } from "@/components/ModelCatalogTab";
@@ -42,6 +43,7 @@ function BikesPage() {
   const [models, setModels] = useState<ModelRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [view3d, setView3d] = useState<{ title: string; url: string | null; poster?: string | null } | null>(null);
+  const [gallery, setGallery] = useState<{ title: string; photos: string[] } | null>(null);
 
   useEffect(() => {
     supabase.rpc("bike_catalog").then(({ data }) => {
@@ -54,9 +56,19 @@ function BikesPage() {
       .order("available", { ascending: false })
       .order("sort_order", { ascending: true })
       .then(({ data }) => {
-        setModels(((data ?? []) as ModelRow[]).map((m) => ({ ...m, colors: m.colors ?? [] })));
+        setModels(
+          ((data ?? []) as ModelRow[]).map((m) => ({ ...m, colors: m.colors ?? [], photos: m.photos ?? [] })),
+        );
       });
   }, []);
+
+  const photosFor = (model: string, fallback: string | null | undefined) => {
+    const m = models.find((x) => x.model.toLowerCase().trim() === model.toLowerCase().trim());
+    const list = [...(m?.photos ?? [])];
+    if (m?.photo_url) list.unshift(m.photo_url);
+    if (fallback) list.unshift(fallback);
+    return Array.from(new Set(list.filter(Boolean)));
+  };
 
 
 
@@ -75,15 +87,21 @@ function BikesPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((b) => {
           const photo = b.photo_url || bikeImageFor(b.model, b.variant);
+          const gPhotos = photosFor(b.model, photo);
           return (
           <Card key={b.id} className="overflow-hidden">
-            <div className="aspect-[4/3] bg-white flex items-center justify-center">
+            <button
+              type="button"
+              className="aspect-[4/3] w-full bg-white flex items-center justify-center"
+              onClick={() => gPhotos.length && setGallery({ title: b.model, photos: gPhotos })}
+              aria-label={`${b.model} photos`}
+            >
               {photo ? (
                 <img src={photo} alt={`${b.model} ${b.variant ?? ""}`} loading="lazy" width={1024} height={768} className="h-full w-full object-contain p-2" />
               ) : (
                 <Bike className="h-10 w-10 text-muted-foreground" />
               )}
-            </div>
+            </button>
             <CardContent className="p-4 space-y-1">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-semibold">{b.model}</p>
@@ -91,6 +109,16 @@ function BikesPage() {
               </div>
               <p className="text-xs text-muted-foreground">{b.variant || "Standard"}</p>
               <p className="text-lg font-bold text-primary">{formatINR(b.price)}</p>
+              {gPhotos.length > 1 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="w-full mt-1"
+                  onClick={() => setGallery({ title: b.model, photos: gPhotos })}
+                >
+                  <Images className="h-4 w-4 mr-1" /> Photos ({gPhotos.length})
+                </Button>
+              )}
               {(() => {
                 const m3d = models.find(
                   (m) => m.model.toLowerCase().trim() === b.model.toLowerCase().trim(),
@@ -123,9 +151,17 @@ function BikesPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {models.map((m) => {
             const photo = m.photo_url || bikeImageFor(m.model, m.variant);
+            const gPhotos = Array.from(
+              new Set([photo, ...(m.photos ?? [])].filter(Boolean) as string[]),
+            );
             return (
               <Card key={m.id} className={`overflow-hidden ${m.available ? "" : "opacity-70"}`}>
-                <div className="aspect-[4/3] bg-white relative">
+                <button
+                  type="button"
+                  className="aspect-[4/3] w-full bg-white relative block"
+                  onClick={() => gPhotos.length && setGallery({ title: m.model, photos: gPhotos })}
+                  aria-label={`${m.model} photos`}
+                >
                   {photo ? (
                     <img
                       src={photo}
@@ -146,7 +182,7 @@ function BikesPage() {
                   >
                     {m.available ? "Available" : "Unavailable"}
                   </Badge>
-                </div>
+                </button>
                 <CardContent className="p-4 space-y-2">
                   <p className="font-semibold">{m.model}</p>
                   <p className="text-xs text-muted-foreground">{m.variant || "Standard"}</p>
@@ -158,6 +194,16 @@ function BikesPage() {
                         </Badge>
                       ))}
                     </div>
+                  )}
+                  {gPhotos.length > 1 && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => setGallery({ title: m.model, photos: gPhotos })}
+                    >
+                      <Images className="h-4 w-4 mr-1" /> Photos ({gPhotos.length})
+                    </Button>
                   )}
                   {m.model_3d_url && (
                     <Button
@@ -189,6 +235,13 @@ function BikesPage() {
         title={view3d?.title ?? ""}
         url={view3d?.url ?? null}
         poster={view3d?.poster}
+      />
+
+      <BikeGalleryDialog
+        open={!!gallery}
+        onOpenChange={(v) => !v && setGallery(null)}
+        title={gallery?.title ?? ""}
+        photos={gallery?.photos ?? []}
       />
     </div>
 

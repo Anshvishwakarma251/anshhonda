@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +19,7 @@ export type ModelRow = {
   price: number | null;
   available: boolean;
   photo_url: string | null;
+  photos?: string[] | null;
   model_3d_url?: string | null;
   sort_order: number;
 };
@@ -34,7 +36,7 @@ export function ModelCatalogTab() {
       .select("*")
       .order("sort_order", { ascending: true });
     if (error) toast.error(error.message);
-    setRows(((data ?? []) as ModelRow[]).map((r) => ({ ...r, colors: r.colors ?? [] })));
+    setRows(((data ?? []) as ModelRow[]).map((r) => ({ ...r, colors: r.colors ?? [], photos: r.photos ?? [] })));
     setLoading(false);
   };
 
@@ -56,6 +58,7 @@ export function ModelCatalogTab() {
         price: row.price,
         available: row.available,
         photo_url: row.photo_url,
+        photos: row.photos ?? [],
         model_3d_url: row.model_3d_url ?? null,
       } as any)
       .eq("id", row.id);
@@ -201,6 +204,36 @@ export function ModelCatalogTab() {
                       placeholder="https://..."
                       onChange={(e) => patch(row.id, { photo_url: e.target.value || null })}
                     />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs">
+                      Extra photos (alag-alag side) — har line me ek URL
+                    </Label>
+                    <Textarea
+                      rows={3}
+                      value={(row.photos ?? []).join("\n")}
+                      placeholder={"https://.../front.jpg\nhttps://.../side.jpg\nhttps://.../back.jpg"}
+                      onChange={(e) =>
+                        patch(row.id, {
+                          photos: e.target.value
+                            .split("\n")
+                            .map((p) => p.trim())
+                            .filter(Boolean),
+                        })
+                      }
+                    />
+                    {(row.photos?.length ?? 0) > 0 && (
+                      <div className="flex gap-2 overflow-x-auto pt-1">
+                        {(row.photos ?? []).map((p, idx) => (
+                          <div
+                            key={p + idx}
+                            className="h-12 w-16 shrink-0 rounded border bg-white overflow-hidden"
+                          >
+                            <img src={p} alt="" className="h-full w-full object-contain" loading="lazy" />
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs">3D Model URL (.glb / .gltf)</Label>

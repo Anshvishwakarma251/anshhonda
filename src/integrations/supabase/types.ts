@@ -232,6 +232,7 @@ export type Database = {
           model: string
           model_3d_url: string | null
           photo_url: string | null
+          photos: string[]
           price: number | null
           sort_order: number
           updated_at: string
@@ -245,6 +246,7 @@ export type Database = {
           model: string
           model_3d_url?: string | null
           photo_url?: string | null
+          photos?: string[]
           price?: number | null
           sort_order?: number
           updated_at?: string
@@ -258,6 +260,7 @@ export type Database = {
           model?: string
           model_3d_url?: string | null
           photo_url?: string | null
+          photos?: string[]
           price?: number | null
           sort_order?: number
           updated_at?: string
