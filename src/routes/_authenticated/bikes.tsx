@@ -195,6 +195,16 @@ function BikesPage() {
                       ))}
                     </div>
                   )}
+                  {gPhotos.length > 1 && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => setGallery({ title: m.model, photos: gPhotos })}
+                    >
+                      <Images className="h-4 w-4 mr-1" /> Photos ({gPhotos.length})
+                    </Button>
+                  )}
                   {m.model_3d_url && (
                     <Button
                       size="sm"
