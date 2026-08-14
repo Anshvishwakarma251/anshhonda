@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Bike } from "lucide-react";
+import { Bike, Box } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Bike3DDialog } from "@/components/Bike3DDialog";
 import { formatINR } from "@/lib/shop";
 import { bikeImageFor } from "@/lib/bikeImages";
 import type { ModelRow } from "@/components/ModelCatalogTab";
@@ -39,6 +41,7 @@ function BikesPage() {
   const [rows, setRows] = useState<CatalogBike[]>([]);
   const [models, setModels] = useState<ModelRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [view3d, setView3d] = useState<{ title: string; url: string | null; poster?: string | null } | null>(null);
 
   useEffect(() => {
     supabase.rpc("bike_catalog").then(({ data }) => {
@@ -88,6 +91,21 @@ function BikesPage() {
               </div>
               <p className="text-xs text-muted-foreground">{b.variant || "Standard"}</p>
               <p className="text-lg font-bold text-primary">{formatINR(b.price)}</p>
+              {(() => {
+                const m3d = models.find(
+                  (m) => m.model.toLowerCase().trim() === b.model.toLowerCase().trim(),
+                )?.model_3d_url;
+                return m3d ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full mt-1"
+                    onClick={() => setView3d({ title: b.model, url: m3d, poster: photo })}
+                  >
+                    <Box className="h-4 w-4 mr-1" /> 3D View
+                  </Button>
+                ) : null;
+              })()}
             </CardContent>
           </Card>
           );
@@ -141,6 +159,16 @@ function BikesPage() {
                       ))}
                     </div>
                   )}
+                  {m.model_3d_url && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => setView3d({ title: m.model, url: m.model_3d_url ?? null, poster: photo })}
+                    >
+                      <Box className="h-4 w-4 mr-1" /> 3D View
+                    </Button>
+                  )}
                   {m.price ? (
                     <p className="text-lg font-bold text-primary">{formatINR(m.price)}</p>
                   ) : (
@@ -155,6 +183,13 @@ function BikesPage() {
         </div>
       </div>
 
+      <Bike3DDialog
+        open={!!view3d}
+        onOpenChange={(v) => !v && setView3d(null)}
+        title={view3d?.title ?? ""}
+        url={view3d?.url ?? null}
+        poster={view3d?.poster}
+      />
     </div>
 
   );
