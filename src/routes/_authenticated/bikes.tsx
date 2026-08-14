@@ -182,7 +182,7 @@ function BikesPage() {
                   >
                     {m.available ? "Available" : "Unavailable"}
                   </Badge>
-                </div>
+                </button>
                 <CardContent className="p-4 space-y-2">
                   <p className="font-semibold">{m.model}</p>
                   <p className="text-xs text-muted-foreground">{m.variant || "Standard"}</p>
