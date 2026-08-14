@@ -1,4 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { deleteAppUser } from "@/lib/admin-users.functions";
+
 import { useEffect, useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Crown, User, Users, BarChart3, Store, ShieldCheck, ShieldOff, Loader2, Bike } from "lucide-react";
+import { Crown, User, Users, BarChart3, Store, ShieldCheck, ShieldOff, Loader2, Bike, Trash2 } from "lucide-react";
 import { formatINR } from "@/lib/shop";
 import { ModelCatalogTab } from "@/components/ModelCatalogTab";
 
@@ -248,6 +251,9 @@ function StaffTab({ currentUserId }: { currentUserId: string }) {
     },
   });
 
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const removeUser = useServerFn(deleteAppUser);
+
   async function promote(uid: string) {
     const { error } = await supabase.from("user_roles").insert({ user_id: uid, role: "owner" });
     if (error) return toast.error(error.message);
@@ -260,6 +266,20 @@ function StaffTab({ currentUserId }: { currentUserId: string }) {
     toast.success("Owner role removed");
     qc.invalidateQueries({ queryKey: ["staff_list"] });
   }
+  async function removeAccount(uid: string, label: string) {
+    if (!confirm(`"${label}" ka account permanently delete karein?`)) return;
+    setDeleting(uid);
+    try {
+      await removeUser({ data: { userId: uid } });
+      toast.success("User delete ho gaya");
+      qc.invalidateQueries({ queryKey: ["staff_list"] });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Delete fail hua");
+    } finally {
+      setDeleting(null);
+    }
+  }
+
 
   return (
     <Card>
@@ -292,10 +312,16 @@ function StaffTab({ currentUserId }: { currentUserId: string }) {
                       <Badge key={r} variant={r === "owner" ? "default" : "secondary"}>{r}</Badge>
                     ))}
                     {!isMe && (
-                      isOwner
-                        ? <Button size="sm" variant="outline" onClick={() => demote(u.id)}><ShieldOff className="h-3.5 w-3.5 mr-1" /> Demote</Button>
-                        : <Button size="sm" variant="outline" onClick={() => promote(u.id)}><ShieldCheck className="h-3.5 w-3.5 mr-1" /> Make Owner</Button>
+                      <>
+                        {isOwner
+                          ? <Button size="sm" variant="outline" onClick={() => demote(u.id)}><ShieldOff className="h-3.5 w-3.5 mr-1" /> Demote</Button>
+                          : <Button size="sm" variant="outline" onClick={() => promote(u.id)}><ShieldCheck className="h-3.5 w-3.5 mr-1" /> Make Owner</Button>}
+                        <Button size="sm" variant="ghost" disabled={deleting === u.id} onClick={() => removeAccount(u.id, u.full_name || u.email || "User")}>
+                          {deleting === u.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-4 w-4 text-destructive" />}
+                        </Button>
+                      </>
                     )}
+
                   </div>
                 </div>
               );
