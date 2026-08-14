@@ -151,9 +151,17 @@ function BikesPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {models.map((m) => {
             const photo = m.photo_url || bikeImageFor(m.model, m.variant);
+            const gPhotos = Array.from(
+              new Set([photo, ...(m.photos ?? [])].filter(Boolean) as string[]),
+            );
             return (
               <Card key={m.id} className={`overflow-hidden ${m.available ? "" : "opacity-70"}`}>
-                <div className="aspect-[4/3] bg-white relative">
+                <button
+                  type="button"
+                  className="aspect-[4/3] w-full bg-white relative block"
+                  onClick={() => gPhotos.length && setGallery({ title: m.model, photos: gPhotos })}
+                  aria-label={`${m.model} photos`}
+                >
                   {photo ? (
                     <img
                       src={photo}
