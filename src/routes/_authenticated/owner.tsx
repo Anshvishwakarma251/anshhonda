@@ -312,10 +312,16 @@ function StaffTab({ currentUserId }: { currentUserId: string }) {
                       <Badge key={r} variant={r === "owner" ? "default" : "secondary"}>{r}</Badge>
                     ))}
                     {!isMe && (
-                      isOwner
-                        ? <Button size="sm" variant="outline" onClick={() => demote(u.id)}><ShieldOff className="h-3.5 w-3.5 mr-1" /> Demote</Button>
-                        : <Button size="sm" variant="outline" onClick={() => promote(u.id)}><ShieldCheck className="h-3.5 w-3.5 mr-1" /> Make Owner</Button>
+                      <>
+                        {isOwner
+                          ? <Button size="sm" variant="outline" onClick={() => demote(u.id)}><ShieldOff className="h-3.5 w-3.5 mr-1" /> Demote</Button>
+                          : <Button size="sm" variant="outline" onClick={() => promote(u.id)}><ShieldCheck className="h-3.5 w-3.5 mr-1" /> Make Owner</Button>}
+                        <Button size="sm" variant="ghost" disabled={deleting === u.id} onClick={() => removeAccount(u.id, u.full_name || u.email || "User")}>
+                          {deleting === u.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-4 w-4 text-destructive" />}
+                        </Button>
+                      </>
                     )}
+
                   </div>
                 </div>
               );
