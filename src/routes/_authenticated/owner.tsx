@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Crown, User, Users, BarChart3, Store, ShieldCheck, ShieldOff, Loader2, Bike } from "lucide-react";
+import { Crown, User, Users, BarChart3, Store, ShieldCheck, ShieldOff, Loader2, Bike, Trash2 } from "lucide-react";
 import { formatINR } from "@/lib/shop";
 import { ModelCatalogTab } from "@/components/ModelCatalogTab";
 
