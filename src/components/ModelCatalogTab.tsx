@@ -9,7 +9,24 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Plus, Trash2, Loader2, Save } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { bikeImageFor } from "@/lib/bikeImages";
+
+const PHOTO_SIDES = ["Front", "Right", "Left", "Back"] as const;
+
+const padPhotos = (photos: string[] | null | undefined) => {
+  const arr = [...(photos ?? [])];
+  while (arr.length < PHOTO_SIDES.length) arr.push("");
+  return arr.slice(0, PHOTO_SIDES.length);
+};
+
+const setPhotoAt = (photos: string[] | null | undefined, idx: number, value: string) => {
+  const extra = (photos ?? []).slice(PHOTO_SIDES.length);
+  const base = padPhotos(photos);
+  base[idx] = value.trim();
+  return [...base, ...extra];
+};
+
 
 export type ModelRow = {
   id: string;
@@ -205,36 +222,68 @@ export function ModelCatalogTab() {
                       onChange={(e) => patch(row.id, { photo_url: e.target.value || null })}
                     />
                   </div>
-                  <div className="space-y-1">
-                    <Label className="text-xs">
-                      Extra photos (alag-alag side) — har line me ek URL
-                    </Label>
-                    <Textarea
-                      rows={3}
-                      value={(row.photos ?? []).join("\n")}
-                      placeholder={"https://.../front.jpg\nhttps://.../side.jpg\nhttps://.../back.jpg"}
-                      onChange={(e) =>
-                        patch(row.id, {
-                          photos: e.target.value
-                            .split("\n")
-                            .map((p) => p.trim())
-                            .filter(Boolean),
-                        })
-                      }
-                    />
-                    {(row.photos?.length ?? 0) > 0 && (
-                      <div className="flex gap-2 overflow-x-auto pt-1">
-                        {(row.photos ?? []).map((p, idx) => (
-                          <div
-                            key={p + idx}
-                            className="h-12 w-16 shrink-0 rounded border bg-white overflow-hidden"
-                          >
-                            <img src={p} alt="" className="h-full w-full object-contain" loading="lazy" />
-                          </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs">Alag-alag side ke photos</Label>
+                    <Tabs defaultValue="0">
+                      <TabsList className="flex flex-wrap h-auto">
+                        {PHOTO_SIDES.map((s, idx) => (
+                          <TabsTrigger key={s} value={String(idx)} className="text-xs">
+                            {s}
+                            {(row.photos ?? [])[idx] ? " ✓" : ""}
+                          </TabsTrigger>
                         ))}
-                      </div>
-                    )}
+                        <TabsTrigger value="extra" className="text-xs">
+                          Extra
+                        </TabsTrigger>
+                      </TabsList>
+
+                      {PHOTO_SIDES.map((s, idx) => (
+                        <TabsContent key={s} value={String(idx)} className="space-y-2">
+                          <Input
+                            placeholder={`${s} photo URL`}
+                            value={(row.photos ?? [])[idx] ?? ""}
+                            onChange={(e) => patch(row.id, { photos: setPhotoAt(row.photos, idx, e.target.value) })}
+                          />
+                          <div className="h-24 w-32 rounded border bg-white overflow-hidden flex items-center justify-center">
+                            {(row.photos ?? [])[idx] ? (
+                              <img
+                                src={(row.photos ?? [])[idx]}
+                                alt={`${row.model} ${s}`}
+                                className="h-full w-full object-contain"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <span className="text-[10px] text-muted-foreground">No photo</span>
+                            )}
+                          </div>
+                        </TabsContent>
+                      ))}
+
+                      <TabsContent value="extra" className="space-y-2">
+                        <Textarea
+                          rows={3}
+                          placeholder={"https://.../extra1.jpg\nhttps://.../extra2.jpg"}
+                          value={(row.photos ?? []).slice(PHOTO_SIDES.length).join("\n")}
+                          onChange={(e) =>
+                            patch(row.id, {
+                              photos: [
+                                ...padPhotos(row.photos),
+                                ...e.target.value.split("\n").map((p) => p.trim()).filter(Boolean),
+                              ],
+                            })
+                          }
+                        />
+                        <div className="flex gap-2 overflow-x-auto">
+                          {(row.photos ?? []).slice(PHOTO_SIDES.length).map((p, i2) => (
+                            <div key={p + i2} className="h-12 w-16 shrink-0 rounded border bg-white overflow-hidden">
+                              <img src={p} alt="" className="h-full w-full object-contain" loading="lazy" />
+                            </div>
+                          ))}
+                        </div>
+                      </TabsContent>
+                    </Tabs>
                   </div>
+
                   <div className="space-y-1">
                     <Label className="text-xs">3D Model URL (.glb / .gltf)</Label>
                     <Input
