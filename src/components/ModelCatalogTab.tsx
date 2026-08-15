@@ -9,7 +9,24 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Plus, Trash2, Loader2, Save } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { bikeImageFor } from "@/lib/bikeImages";
+
+const PHOTO_SIDES = ["Front", "Right", "Left", "Back"] as const;
+
+const padPhotos = (photos: string[] | null | undefined) => {
+  const arr = [...(photos ?? [])];
+  while (arr.length < PHOTO_SIDES.length) arr.push("");
+  return arr.slice(0, PHOTO_SIDES.length);
+};
+
+const setPhotoAt = (photos: string[] | null | undefined, idx: number, value: string) => {
+  const extra = (photos ?? []).slice(PHOTO_SIDES.length);
+  const base = padPhotos(photos);
+  base[idx] = value.trim();
+  return [...base, ...extra];
+};
+
 
 export type ModelRow = {
   id: string;
