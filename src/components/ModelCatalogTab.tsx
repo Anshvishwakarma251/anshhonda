@@ -12,7 +12,18 @@ import { Plus, Trash2, Loader2, Save } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { bikeImageFor } from "@/lib/bikeImages";
 
-const PHOTO_SIDES = ["Front", "Right", "Left", "Back"] as const;
+const PHOTO_SIDES = [
+  "Front",
+  "Right",
+  "Left",
+  "Back",
+  "Top",
+  "Seat",
+  "Meter",
+  "Engine",
+  "Headlight",
+  "Wheel",
+] as const;
 
 const padPhotos = (photos: string[] | null | undefined) => {
   const arr = [...(photos ?? [])];
