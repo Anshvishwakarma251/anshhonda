@@ -125,6 +125,22 @@ function MyBookings() {
         </Dialog>
       </div>
 
+      {today && (
+        <Card>
+          <CardContent className="flex items-center justify-between gap-3 flex-wrap py-4">
+            <div>
+              <p className="text-sm font-medium">Aaj ki bookings</p>
+              <p className="text-xs text-muted-foreground">
+                {today.booked} / {today.capacity} slot bhar chuke hain
+              </p>
+            </div>
+            <Badge variant={today.is_full ? "destructive" : "secondary"}>
+              {today.is_full ? "Aaj FULL hai" : `${today.capacity - today.booked} slot khaali`}
+            </Badge>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader><CardTitle className="text-base">Meri Bookings</CardTitle></CardHeader>
         <CardContent className="space-y-3">
