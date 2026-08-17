@@ -6,12 +6,13 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger,
   SidebarHeader, SidebarFooter,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, Users, Bike, Wrench, Package, Receipt, Sparkles, LogOut, Crown, CalendarCheck, KeyRound } from "lucide-react";
+import { LayoutDashboard, Users, Bike, Wrench, Package, Receipt, Sparkles, LogOut, Crown, CalendarCheck, KeyRound, Bell, BellRing } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
 import logo from "@/assets/logo.png";
 import { useShopSettings } from "@/hooks/useShopSettings";
 import { useMyRole } from "@/hooks/useMyRole";
+import { useBookingAlerts, useNotificationPermission } from "@/hooks/useBookingAlerts";
 import { Toaster } from "@/components/ui/sonner";
 
 
@@ -48,6 +49,10 @@ function Layout() {
   const { role, isLoading: roleLoading } = useMyRole();
   const isCustomer = role === "customer";
   const items = isCustomer ? customerItems : staffItems;
+  const isStaff = !roleLoading && (role === "owner" || role === "staff");
+  const { pendingCount } = useBookingAlerts(isStaff);
+  const { permission, request: requestNotifications } = useNotificationPermission(isStaff);
+
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
@@ -94,6 +99,11 @@ function Layout() {
                           <Link to={item.url}>
                             <item.icon />
                             <span>{item.title}</span>
+                            {item.url === "/bookings" && pendingCount > 0 && (
+                              <span className="ml-auto rounded-full bg-primary px-2 text-[10px] font-bold leading-5 text-primary-foreground group-data-[collapsible=icon]:hidden">
+                                {pendingCount}
+                              </span>
+                            )}
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
@@ -143,11 +153,33 @@ function Layout() {
           <header className="h-14 flex items-center gap-3 border-b bg-background px-4 sticky top-0 z-10">
             <SidebarTrigger />
             <div className="flex-1" />
+            {isStaff && (
+              <>
+                {permission !== "granted" && permission !== "unsupported" && (
+                  <Button size="sm" variant="outline" onClick={() => void requestNotifications()}>
+                    <Bell className="h-4 w-4" /> Notification ON
+                  </Button>
+                )}
+                <Button asChild size="sm" variant={pendingCount > 0 ? "default" : "ghost"} className="relative">
+                  <Link to="/bookings">
+                    {pendingCount > 0 ? <BellRing className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+                    <span className="hidden sm:inline">Bookings</span>
+                    {pendingCount > 0 && (
+                      <span className="ml-1 rounded-full bg-background px-1.5 text-[10px] font-bold text-foreground">
+                        {pendingCount}
+                      </span>
+                    )}
+                  </Link>
+                </Button>
+              </>
+            )}
             {!isCustomer && (
               <Button asChild size="sm" variant="outline">
                 <Link to="/assistant"><Sparkles className="h-4 w-4" /> Assistant</Link>
               </Button>
             )}
+
+
 
           </header>
           <main className="flex-1 p-4 md:p-6">
