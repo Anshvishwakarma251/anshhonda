@@ -112,8 +112,14 @@ function MyBookings() {
                 <div><Label>Registration No</Label><Input value={form.registration_no} onChange={(e) => setForm({ ...form, registration_no: e.target.value })} /></div>
                 <div className="col-span-2"><Label>Pasandida Date *</Label><Input type="date" required value={form.preferred_date} onChange={(e) => setForm({ ...form, preferred_date: e.target.value })} /></div>
               </div>
+              {picked && (
+                <p className={`text-xs ${picked.is_full ? "text-destructive" : "text-muted-foreground"}`}>
+                  Us din {picked.booked}/{picked.capacity} booking ho chuki hai —{" "}
+                  {picked.is_full ? "FULL hai, dusri date chunein" : `${picked.capacity - picked.booked} slot bache hain`}
+                </p>
+              )}
               <div><Label>Problem / Complaint</Label><Textarea value={form.complaints} onChange={(e) => setForm({ ...form, complaints: e.target.value })} /></div>
-              <Button type="submit" className="w-full">Booking Confirm Karein</Button>
+              <Button type="submit" className="w-full" disabled={picked?.is_full}>Booking Confirm Karein</Button>
             </form>
           </DialogContent>
         </Dialog>
