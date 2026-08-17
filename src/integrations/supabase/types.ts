@@ -414,6 +414,7 @@ export type Database = {
       shop_settings: {
         Row: {
           address: string
+          daily_booking_limit: number
           id: number
           landmark: string
           logo_url: string | null
@@ -424,6 +425,7 @@ export type Database = {
         }
         Insert: {
           address?: string
+          daily_booking_limit?: number
           id?: number
           landmark?: string
           logo_url?: string | null
@@ -434,6 +436,7 @@ export type Database = {
         }
         Update: {
           address?: string
+          daily_booking_limit?: number
           id?: number
           landmark?: string
           logo_url?: string | null
@@ -558,6 +561,15 @@ export type Database = {
           price: number
           status: string
           variant: string
+        }[]
+      }
+      booking_day_status: {
+        Args: { _date: string }
+        Returns: {
+          booked: number
+          capacity: number
+          day: string
+          is_full: boolean
         }[]
       }
       has_role: {
