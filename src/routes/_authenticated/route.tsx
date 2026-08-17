@@ -49,6 +49,10 @@ function Layout() {
   const { role, isLoading: roleLoading } = useMyRole();
   const isCustomer = role === "customer";
   const items = isCustomer ? customerItems : staffItems;
+  const isStaff = !roleLoading && (role === "owner" || role === "staff");
+  const { pendingCount } = useBookingAlerts(isStaff);
+  const { permission, request: requestNotifications } = useNotificationPermission(isStaff);
+
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? ""));
