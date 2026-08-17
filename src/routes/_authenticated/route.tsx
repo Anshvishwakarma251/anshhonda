@@ -99,6 +99,11 @@ function Layout() {
                           <Link to={item.url}>
                             <item.icon />
                             <span>{item.title}</span>
+                            {item.url === "/bookings" && pendingCount > 0 && (
+                              <span className="ml-auto rounded-full bg-primary px-2 text-[10px] font-bold leading-5 text-primary-foreground group-data-[collapsible=icon]:hidden">
+                                {pendingCount}
+                              </span>
+                            )}
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
