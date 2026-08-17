@@ -27,10 +27,22 @@ export const Route = createFileRoute("/_authenticated/my-bookings")({
 
 const EMPTY = { customer_name: "", phone: "", bike_model: "", registration_no: "", preferred_date: "", complaints: "" };
 
+type DayStatus = { day: string; booked: number; capacity: number; is_full: boolean };
+
+const todayStr = () => new Date().toLocaleDateString("en-CA");
+
 function MyBookings() {
   const [rows, setRows] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY);
+  const [today, setToday] = useState<DayStatus | null>(null);
+  const [picked, setPicked] = useState<DayStatus | null>(null);
+
+  async function dayStatus(d: string): Promise<DayStatus | null> {
+    const { data } = await supabase.rpc("booking_day_status", { _date: d });
+    const row = (data as DayStatus[] | null)?.[0];
+    return row ?? null;
+  }
 
   async function load() {
     const { data: u } = await supabase.auth.getUser();
@@ -41,13 +53,24 @@ function MyBookings() {
       .eq("user_id", u.user.id)
       .order("created_at", { ascending: false });
     setRows(data ?? []);
+    setToday(await dayStatus(todayStr()));
   }
   useEffect(() => { void load(); }, []);
+
+  useEffect(() => {
+    if (!form.preferred_date) { setPicked(null); return; }
+    void dayStatus(form.preferred_date).then(setPicked);
+  }, [form.preferred_date]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return toast.error("Pehle login karein");
+    const st = await dayStatus(form.preferred_date);
+    if (st?.is_full) {
+      setPicked(st);
+      return toast.error("Us din ki booking full hai — koi aur date chunein");
+    }
     const { error } = await supabase.from("service_bookings").insert({
       user_id: u.user.id,
       customer_name: form.customer_name,
@@ -89,12 +112,34 @@ function MyBookings() {
                 <div><Label>Registration No</Label><Input value={form.registration_no} onChange={(e) => setForm({ ...form, registration_no: e.target.value })} /></div>
                 <div className="col-span-2"><Label>Pasandida Date *</Label><Input type="date" required value={form.preferred_date} onChange={(e) => setForm({ ...form, preferred_date: e.target.value })} /></div>
               </div>
+              {picked && (
+                <p className={`text-xs ${picked.is_full ? "text-destructive" : "text-muted-foreground"}`}>
+                  Us din {picked.booked}/{picked.capacity} booking ho chuki hai —{" "}
+                  {picked.is_full ? "FULL hai, dusri date chunein" : `${picked.capacity - picked.booked} slot bache hain`}
+                </p>
+              )}
               <div><Label>Problem / Complaint</Label><Textarea value={form.complaints} onChange={(e) => setForm({ ...form, complaints: e.target.value })} /></div>
-              <Button type="submit" className="w-full">Booking Confirm Karein</Button>
+              <Button type="submit" className="w-full" disabled={picked?.is_full}>Booking Confirm Karein</Button>
             </form>
           </DialogContent>
         </Dialog>
       </div>
+
+      {today && (
+        <Card>
+          <CardContent className="flex items-center justify-between gap-3 flex-wrap py-4">
+            <div>
+              <p className="text-sm font-medium">Aaj ki bookings</p>
+              <p className="text-xs text-muted-foreground">
+                {today.booked} / {today.capacity} slot bhar chuke hain
+              </p>
+            </div>
+            <Badge variant={today.is_full ? "destructive" : "secondary"}>
+              {today.is_full ? "Aaj FULL hai" : `${today.capacity - today.booked} slot khaali`}
+            </Badge>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader><CardTitle className="text-base">Meri Bookings</CardTitle></CardHeader>
