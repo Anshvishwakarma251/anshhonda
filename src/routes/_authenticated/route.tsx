@@ -153,11 +153,33 @@ function Layout() {
           <header className="h-14 flex items-center gap-3 border-b bg-background px-4 sticky top-0 z-10">
             <SidebarTrigger />
             <div className="flex-1" />
+            {isStaff && (
+              <>
+                {permission !== "granted" && permission !== "unsupported" && (
+                  <Button size="sm" variant="outline" onClick={() => void requestNotifications()}>
+                    <Bell className="h-4 w-4" /> Notification ON
+                  </Button>
+                )}
+                <Button asChild size="sm" variant={pendingCount > 0 ? "default" : "ghost"} className="relative">
+                  <Link to="/bookings">
+                    {pendingCount > 0 ? <BellRing className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+                    <span className="hidden sm:inline">Bookings</span>
+                    {pendingCount > 0 && (
+                      <span className="ml-1 rounded-full bg-background px-1.5 text-[10px] font-bold text-foreground">
+                        {pendingCount}
+                      </span>
+                    )}
+                  </Link>
+                </Button>
+              </>
+            )}
             {!isCustomer && (
               <Button asChild size="sm" variant="outline">
                 <Link to="/assistant"><Sparkles className="h-4 w-4" /> Assistant</Link>
               </Button>
             )}
+
+
 
           </header>
           <main className="flex-1 p-4 md:p-6">
