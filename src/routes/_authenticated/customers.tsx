@@ -13,7 +13,14 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/customers")({
   component: Customers,
-  head: () => ({ meta: [{ title: "Customers | Ansh Honda" }] }),
+  head: () => ({ meta: [
+    { title: "Customers | Ansh Honda" },
+    { name: "description", content: "Manage customer contact details and bike purchase records at Ansh Honda." },
+    { property: "og:title", content: "Customers | Ansh Honda" },
+    { property: "og:description", content: "Manage customer contact details and bike purchase records at Ansh Honda." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function Customers() {
@@ -36,17 +43,17 @@ function Customers() {
     const { error } = await supabase.from("customers").insert({ ...form, created_by: (await supabase.auth.getUser()).data.user?.id });
     setLoading(false);
     if (error) return toast.error(error.message);
-    toast.success("Customer add ho gaya");
+    toast.success("Customer added");
     setOpen(false); setForm({ name: "", phone: "", email: "", address: "", notes: "" });
     void load();
   }
 
   async function remove(r: any) {
-    if (r.bike_sales?.length) return toast.error("Is customer ki bike sales hain — pehle sales delete karein");
+    if (r.bike_sales?.length) return toast.error("This customer has bike sales — delete those sales first");
     if (!confirm(`Delete customer "${r.name}"?`)) return;
     const { error } = await supabase.from("customers").delete().eq("id", r.id);
     if (error) return toast.error(error.message);
-    toast.success("Customer delete ho gaya");
+    toast.success("Customer deleted");
     void load();
   }
 
@@ -57,14 +64,14 @@ function Customers() {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold">Customers</h1>
-          <p className="text-sm text-muted-foreground">Sab customers ka record</p>
+          <p className="text-sm text-muted-foreground">All customer records</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> Naya Customer</Button></DialogTrigger>
+          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> New Customer</Button></DialogTrigger>
           <DialogContent>
-            <DialogHeader><DialogTitle>Naya Customer Add Karein</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>Add New Customer</DialogTitle></DialogHeader>
             <form onSubmit={submit} className="space-y-3">
-              <div><Label>Naam *</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+              <div><Label>Name *</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
               <div><Label>Phone *</Label><Input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
               <div><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
               <div><Label>Address</Label><Textarea value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
@@ -79,17 +86,17 @@ function Customers() {
         <CardHeader>
           <div className="relative">
             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Naam ya phone se search karein..." value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
+            <Input placeholder="Search by name or phone..." value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
           </div>
         </CardHeader>
         <CardContent>
           <div className="overflow-auto">
             <Table>
               <TableHeader>
-                <TableRow><TableHead>Naam</TableHead><TableHead>Phone</TableHead><TableHead>Bike Purchased</TableHead><TableHead>Address</TableHead><TableHead>Joined</TableHead><TableHead></TableHead></TableRow>
+                <TableRow><TableHead>Name</TableHead><TableHead>Phone</TableHead><TableHead>Bike Purchased</TableHead><TableHead>Address</TableHead><TableHead>Joined</TableHead><TableHead></TableHead></TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Koi customer nahi mila</TableCell></TableRow>}
+                {filtered.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No customers found</TableCell></TableRow>}
                 {filtered.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-medium">{r.name}</TableCell>

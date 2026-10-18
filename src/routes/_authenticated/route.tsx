@@ -132,9 +132,9 @@ function Layout() {
               <SidebarMenuItem>
                 <ChangePasswordDialog
                   trigger={
-                    <SidebarMenuButton tooltip="Password Change">
+                    <SidebarMenuButton tooltip="Change Password">
                       <KeyRound />
-                      <span>Password Change</span>
+                      <span>Change Password</span>
                     </SidebarMenuButton>
                   }
                 />
@@ -157,7 +157,7 @@ function Layout() {
               <>
                 {permission !== "granted" && permission !== "unsupported" && (
                   <Button size="sm" variant="outline" onClick={() => void requestNotifications()}>
-                    <Bell className="h-4 w-4" /> Notification ON
+                    <Bell className="h-4 w-4" /> Enable Notifications
                   </Button>
                 )}
                 <Button asChild size="sm" variant={pendingCount > 0 ? "default" : "ghost"} className="relative">

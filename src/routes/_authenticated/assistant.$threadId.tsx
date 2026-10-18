@@ -13,7 +13,14 @@ import ReactMarkdown from "react-markdown";
 
 export const Route = createFileRoute("/_authenticated/assistant/$threadId")({
   component: AssistantChat,
-  head: () => ({ meta: [{ title: "Assistant | Ansh Honda" }] }),
+  head: () => ({ meta: [
+    { title: "Assistant Chat | Ansh Honda" },
+    { name: "description", content: "Chat with the Ansh Honda assistant about showroom stock, sales, customers, and services." },
+    { property: "og:title", content: "Assistant Chat | Ansh Honda" },
+    { property: "og:description", content: "Chat with the Ansh Honda assistant about showroom stock, sales, customers, and services." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 type Thread = { id: string; title: string; updated_at: string };
@@ -57,7 +64,7 @@ function ChatShell({ threadId }: { threadId: string }) {
   }
 
   async function deleteThread(id: string) {
-    if (!confirm("Yeh chat delete karna chahte ho?")) return;
+    if (!confirm("Delete this chat?")) return;
     await supabase.from("chat_threads").delete().eq("id", id);
     await loadThreads();
     if (id === threadId) {
@@ -74,10 +81,10 @@ function ChatShell({ threadId }: { threadId: string }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-4 h-[calc(100vh-7rem)]">
       <Card className="p-3 flex flex-col overflow-hidden">
-        <Button onClick={newThread} className="w-full mb-3"><Plus className="h-4 w-4" /> Naya Chat</Button>
+        <Button onClick={newThread} className="w-full mb-3"><Plus className="h-4 w-4" /> New Chat</Button>
         <ScrollArea className="flex-1 -mx-1">
           <div className="space-y-1 px-1">
-            {threads.length === 0 && <p className="text-xs text-muted-foreground p-2">Koi chat nahi</p>}
+            {threads.length === 0 && <p className="text-xs text-muted-foreground p-2">No chats yet</p>}
             {threads.map((t) => (
               <div key={t.id} className={`group flex items-center gap-1 rounded-md text-sm hover:bg-accent ${t.id === threadId ? "bg-accent" : ""}`}>
                 <Link
@@ -166,14 +173,14 @@ function ChatPane({ threadId, initialMessages, token, onThreadsChange }: {
         {messages.length === 0 && (
           <div className="text-center py-12 text-muted-foreground">
             <Sparkles className="h-10 w-10 mx-auto text-primary mb-3" />
-            <p className="text-base font-medium text-foreground">Namaste! Main aapka assistant hoon.</p>
-            <p className="text-sm mt-1">Stock, sales, customers, service — kuch bhi poochho.</p>
+            <p className="text-base font-medium text-foreground">Hello! I’m your showroom assistant.</p>
+            <p className="text-sm mt-1">How can I help with your showroom today?</p>
             <div className="grid sm:grid-cols-2 gap-2 mt-6 max-w-md mx-auto text-left">
               {[
-                "Is mahine kitni bike bechi?",
-                "Kaunse spare parts khatam ho rahe?",
-                "Activa ke kitne piece stock me hain?",
-                "Last 7 din ki services dikhao",
+                "How many bikes were sold this month?",
+                "Which spare parts are running low?",
+                "How many Activa scooters are in stock?",
+                "Show services from the last 7 days",
               ].map((s) => (
                 <button key={s} onClick={() => { setInput(s); inputRef.current?.focus(); }}
                   className="text-xs p-3 rounded-md border hover:bg-accent text-left">{s}</button>
@@ -183,12 +190,12 @@ function ChatPane({ threadId, initialMessages, token, onThreadsChange }: {
         )}
         <div className="space-y-4 max-w-3xl mx-auto">
           {messages.map((m) => <Message key={m.id} m={m} />)}
-          {isLoading && <div className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> Soch raha hoon...</div>}
+          {isLoading && <div className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> Thinking...</div>}
           <div ref={bottomRef} />
         </div>
       </ScrollArea>
       <form onSubmit={submit} className="border-t p-3 flex gap-2">
-        <Input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Kuch poochho..." disabled={isLoading} autoFocus />
+        <Input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask a question..." disabled={isLoading} autoFocus />
         <Button type="submit" disabled={isLoading || !input.trim()} size="icon"><Send className="h-4 w-4" /></Button>
       </form>
     </Card>
@@ -210,12 +217,12 @@ function Message({ m }: { m: UIMessage }) {
             const name = p.type.replace("tool-", "");
             return (
               <div key={i} className="my-1 text-xs flex items-center gap-1 text-muted-foreground italic">
-                <Wrench className="h-3 w-3" /> {name === "get_stats" ? "Stats nikal raha hoon" :
-                  name === "list_bikes_in_stock" ? "Bike stock dekh raha hoon" :
-                  name === "list_spares" ? "Spares check kar raha hoon" :
-                  name === "search_customers" ? "Customers search" :
-                  name === "recent_bike_sales" ? "Sales records nikal raha hoon" :
-                  name === "recent_services" ? "Services check" : name}...
+                <Wrench className="h-3 w-3" /> {name === "get_stats" ? "Fetching statistics" :
+                  name === "list_bikes_in_stock" ? "Checking bike stock" :
+                  name === "list_spares" ? "Checking spare parts" :
+                  name === "search_customers" ? "Searching customers" :
+                  name === "recent_bike_sales" ? "Fetching sales records" :
+                  name === "recent_services" ? "Checking services" : name}...
               </div>
             );
           }

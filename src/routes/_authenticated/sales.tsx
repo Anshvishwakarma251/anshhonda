@@ -19,7 +19,14 @@ import { useShopSettings } from "@/hooks/useShopSettings";
 
 export const Route = createFileRoute("/_authenticated/sales")({
   component: Sales,
-  head: () => ({ meta: [{ title: "Bike Sales | Ansh Honda" }] }),
+  head: () => ({ meta: [
+    { title: "Bike Sales | Ansh Honda" },
+    { name: "description", content: "Record bike sales and generate customer invoices at Ansh Honda." },
+    { property: "og:title", content: "Bike Sales | Ansh Honda" },
+    { property: "og:description", content: "Record bike sales and generate customer invoices at Ansh Honda." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function Sales() {
@@ -58,7 +65,7 @@ function Sales() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!selectedBike) return toast.error("Bike select karein");
+    if (!selectedBike) return toast.error("Please select a bike");
 
     let customerId = form.customer_id;
     let customerName = "";
@@ -66,7 +73,7 @@ function Sales() {
     let customerAddress = "";
 
     if (!customerId) {
-      if (!form.new_name || !form.new_phone) return toast.error("Customer details daalein");
+      if (!form.new_name || !form.new_phone) return toast.error("Please enter customer details");
       const { data, error } = await supabase.from("customers").insert({
         name: form.new_name, phone: form.new_phone, address: form.new_address,
         created_by: (await supabase.auth.getUser()).data.user?.id,
@@ -90,7 +97,7 @@ function Sales() {
     if (error) return toast.error(error.message);
 
     await supabase.from("bike_stock").update({ status: "sold" }).eq("id", selectedBike.id);
-    toast.success("Sale ho gayi! Invoice ready.");
+    toast.success("Sale completed! Invoice ready.");
 
     setPrintData({
       title: "Tax Invoice",
@@ -122,11 +129,11 @@ function Sales() {
   }
 
   async function remove(r: any) {
-    if (!confirm(`Invoice ${r.invoice_no} delete karein?`)) return;
+    if (!confirm(`Delete invoice ${r.invoice_no}?`)) return;
     const { error } = await supabase.from("bike_sales").delete().eq("id", r.id);
     if (error) return toast.error(error.message);
     if (r.bike_id) await supabase.from("bike_stock").update({ status: "available" }).eq("id", r.bike_id);
-    toast.success("Invoice record delete ho gaya");
+    toast.success("Invoice record deleted");
     void load();
   }
 
@@ -135,34 +142,34 @@ function Sales() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold">Bike Sales</h1>
-          <p className="text-sm text-muted-foreground">Bike bechi to yahan invoice nikalein</p>
+          <p className="text-sm text-muted-foreground">Bike sales and invoices</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> Nayi Sale</Button></DialogTrigger>
+          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> New Sale</Button></DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
-            <DialogHeader><DialogTitle>Bike Bechi Gayi — Invoice Generate Karein</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>Complete Bike Sale — Generate Invoice</DialogTitle></DialogHeader>
             <form onSubmit={submit} className="space-y-4">
               <div>
                 <Label>Customer</Label>
                 <Select value={form.customer_id} onValueChange={(v) => setForm({ ...form, customer_id: v })}>
-                  <SelectTrigger><SelectValue placeholder="Existing customer chunein ya naya add karein neeche" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Select an existing customer or add a new one below" /></SelectTrigger>
                   <SelectContent>{customers.map((c) => <SelectItem key={c.id} value={c.id}>{c.name} — {c.phone}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               {!form.customer_id && (
                 <div className="grid grid-cols-2 gap-3 border-l-2 border-primary pl-3">
-                  <div><Label>Naya Customer Naam *</Label><Input value={form.new_name} onChange={(e) => setForm({ ...form, new_name: e.target.value })} /></div>
+                  <div><Label>New Customer Name *</Label><Input value={form.new_name} onChange={(e) => setForm({ ...form, new_name: e.target.value })} /></div>
                   <div><Label>Phone *</Label><Input value={form.new_phone} onChange={(e) => setForm({ ...form, new_phone: e.target.value })} /></div>
                   <div className="col-span-2"><Label>Address</Label><Input value={form.new_address} onChange={(e) => setForm({ ...form, new_address: e.target.value })} /></div>
                 </div>
               )}
               <div>
-                <Label>Bike (stock me se) *</Label>
+                <Label>Bike from Stock *</Label>
                 <Select value={form.bike_id} onValueChange={(v) => setForm({ ...form, bike_id: v })}>
-                  <SelectTrigger><SelectValue placeholder="Bike chunein" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Select a bike" /></SelectTrigger>
                   <SelectContent>{bikes.map((b) => <SelectItem key={b.id} value={b.id}>{b.model} {b.variant} • {b.color} • {formatINR(b.price)}</SelectItem>)}</SelectContent>
                 </Select>
-                {bikes.length === 0 && <p className="text-xs text-warning mt-1">Pehle Stock me bike add karein</p>}
+                {bikes.length === 0 && <p className="text-xs text-warning mt-1">Add a bike to stock first</p>}
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div><Label>Sale Price *</Label><Input type="number" required value={form.sale_price} onChange={(e) => setForm({ ...form, sale_price: e.target.value })} /></div>
@@ -189,7 +196,7 @@ function Sales() {
                 <span className="text-sm">Total Payable</span>
                 <span className="text-xl font-bold text-primary">{formatINR(total)}</span>
               </div>
-              <Button type="submit" className="w-full">Sale Complete + Invoice</Button>
+              <Button type="submit" className="w-full">Complete Sale & Generate Invoice</Button>
             </form>
           </DialogContent>
         </Dialog>
@@ -202,7 +209,7 @@ function Sales() {
             <Table>
               <TableHeader><TableRow><TableHead>Invoice</TableHead><TableHead>Date</TableHead><TableHead>Customer</TableHead><TableHead>Bike</TableHead><TableHead className="text-right">Total</TableHead><TableHead></TableHead></TableRow></TableHeader>
               <TableBody>
-                {rows.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Koi sale nahi</TableCell></TableRow>}
+                {rows.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No sales found</TableCell></TableRow>}
                 {rows.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-mono text-xs">{r.invoice_no}</TableCell>

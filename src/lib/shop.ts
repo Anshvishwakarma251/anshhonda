@@ -2,7 +2,7 @@ export const SHOP = {
   name: "Ansh Honda",
   tagline: "Authorized Honda Two-Wheeler Dealer",
   address: "Kabadi Road, piprich Gorakhpur,",
-  landmark: "Indian Oil Petrol Pump ke saamne",
+  landmark: "Opposite Indian Oil Petrol Pump",
   phone: "9936704197",
 };
 

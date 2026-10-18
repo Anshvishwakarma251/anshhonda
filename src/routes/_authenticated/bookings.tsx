@@ -14,9 +14,9 @@ export const Route = createFileRoute("/_authenticated/bookings")({
   head: () => ({
     meta: [
       { title: "Service Bookings | Ansh Honda Staff" },
-      { name: "description", content: "Customers ki online service bookings dekhein aur manage karein — sirf owner aur staff ke liye." },
+      { name: "description", content: "View and manage online service bookings — for owners and staff only." },
       { property: "og:title", content: "Service Bookings | Ansh Honda Staff" },
-      { property: "og:description", content: "Online service bookings manage karein." },
+      { property: "og:description", content: "Manage online service bookings." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -44,15 +44,15 @@ function BookingsPage() {
   async function saveNote(r: any, staff_notes: string) {
     const { error } = await supabase.from("service_bookings").update({ staff_notes }).eq("id", r.id);
     if (error) return toast.error(error.message);
-    toast.success("Note save ho gaya");
+    toast.success("Note saved");
     void load();
   }
 
   async function remove(r: any) {
-    if (!confirm("Booking delete karein?")) return;
+    if (!confirm("Delete this booking?")) return;
     const { error } = await supabase.from("service_bookings").delete().eq("id", r.id);
     if (error) return toast.error(error.message);
-    toast.success("Delete ho gayi");
+    toast.success("Deleted");
     void load();
   }
 
@@ -62,11 +62,11 @@ function BookingsPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Service Bookings</h1>
-        <p className="text-sm text-muted-foreground">Customers ki online booking requests ({pending.length} pending)</p>
+        <p className="text-sm text-muted-foreground">Online customer booking requests ({pending.length} pending)</p>
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Saari Bookings</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">All Bookings</CardTitle></CardHeader>
         <CardContent>
           <div className="overflow-auto">
             <Table>
@@ -77,7 +77,7 @@ function BookingsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">Koi booking nahi</TableCell></TableRow>}
+                {rows.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No bookings found</TableCell></TableRow>}
                 {rows.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="text-xs">{new Date(r.preferred_date).toLocaleDateString("en-IN")}</TableCell>

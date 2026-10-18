@@ -3,6 +3,14 @@ import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/assistant/")({
+  head: () => ({ meta: [
+    { title: "AI Assistant | Ansh Honda" },
+    { name: "description", content: "Open your Ansh Honda showroom assistant for stock, sales, customers, and services." },
+    { property: "og:title", content: "AI Assistant | Ansh Honda" },
+    { property: "og:description", content: "Open your Ansh Honda showroom assistant for stock, sales, customers, and services." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: AssistantIndex,
 });
 

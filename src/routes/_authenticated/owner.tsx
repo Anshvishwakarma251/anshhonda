@@ -21,6 +21,14 @@ import { ModelCatalogTab } from "@/components/ModelCatalogTab";
 
 
 export const Route = createFileRoute("/_authenticated/owner")({
+  head: () => ({ meta: [
+    { title: "Owner Section | Ansh Honda" },
+    { name: "description", content: "Manage owner details, reports, team accounts, Honda models, and showroom settings." },
+    { property: "og:title", content: "Owner Section | Ansh Honda" },
+    { property: "og:description", content: "Manage owner details, reports, team accounts, Honda models, and showroom settings." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: OwnerPage,
 });
 
@@ -36,7 +44,7 @@ function OwnerPage() {
       <Card className="max-w-lg">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><ShieldOff className="h-5 w-5" /> Access Denied</CardTitle>
-          <CardDescription>Yeh section sirf owner ke liye hai. Aapka role: <Badge>{role ?? "none"}</Badge></CardDescription>
+          <CardDescription>This section is for owners only. Your role: <Badge>{role ?? "none"}</Badge></CardDescription>
         </CardHeader>
       </Card>
     );
@@ -50,7 +58,7 @@ function OwnerPage() {
         </div>
         <div>
           <h1 className="text-2xl font-bold">Owner Section</h1>
-          <p className="text-sm text-muted-foreground">Profile, reports, staff, shop settings — sab yahan se manage karo.</p>
+          <p className="text-sm text-muted-foreground">Profile, reports, team, and showroom settings.</p>
         </div>
       </div>
 
@@ -126,7 +134,7 @@ function ProfileTab({ userId }: { userId: string }) {
     <Card>
       <CardHeader>
         <CardTitle>Owner Profile</CardTitle>
-        <CardDescription>Apna naam, phone, photo update karo.</CardDescription>
+        <CardDescription>Owner contact details and photo.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4 md:grid-cols-2 max-w-3xl">
         <div className="md:col-span-2 flex items-center gap-4">
@@ -267,14 +275,14 @@ function StaffTab({ currentUserId }: { currentUserId: string }) {
     qc.invalidateQueries({ queryKey: ["staff_list"] });
   }
   async function removeAccount(uid: string, label: string) {
-    if (!confirm(`"${label}" ka account permanently delete karein?`)) return;
+    if (!confirm(`Permanently delete the account for "${label}"?`)) return;
     setDeleting(uid);
     try {
       await removeUser({ data: { userId: uid } });
-      toast.success("User delete ho gaya");
+      toast.success("User deleted");
       qc.invalidateQueries({ queryKey: ["staff_list"] });
     } catch (e: any) {
-      toast.error(e?.message ?? "Delete fail hua");
+      toast.error(e?.message ?? "Deletion failed");
     } finally {
       setDeleting(null);
     }
@@ -286,8 +294,7 @@ function StaffTab({ currentUserId }: { currentUserId: string }) {
       <CardHeader>
         <CardTitle>Team / Staff</CardTitle>
         <CardDescription>
-          Naye staff ko app ke sign-up page se account banane ko bolo — wo apne aap "staff" ho jayenge.
-          Yahan aap owner promote/demote kar sakte ho.
+          Team members and customer accounts.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -362,7 +369,7 @@ function ShopSettingsTab() {
     <Card>
       <CardHeader>
         <CardTitle>Shop Settings</CardTitle>
-        <CardDescription>Yeh details har invoice aur sidebar mein dikhengi.</CardDescription>
+        <CardDescription>Showroom contact and billing details.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4 md:grid-cols-2 max-w-3xl">
         <div><Label>Shop Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>

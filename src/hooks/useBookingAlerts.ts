@@ -33,7 +33,7 @@ function showSystemNotification(b: BookingRow) {
   if (typeof window === "undefined" || !("Notification" in window)) return;
   if (Notification.permission !== "granted") return;
   try {
-    new Notification("Nayi Service Booking", {
+    new Notification("New Service Booking", {
       body: `${b.customer_name} • ${b.bike_model} • ${b.preferred_date}`,
       tag: b.id,
       icon: "/favicon.ico",
@@ -69,7 +69,7 @@ export function useBookingAlerts(enabled: boolean) {
         { event: "INSERT", schema: "public", table: "service_bookings" },
         (payload) => {
           const b = payload.new as BookingRow;
-          toast.success("Nayi service booking aayi!", {
+          toast.success("New service booking received!", {
             description: `${b.customer_name} • ${b.bike_model} • ${b.preferred_date} • ${b.phone}`,
             duration: 10000,
           });
@@ -112,9 +112,9 @@ export function useNotificationPermission(enabled: boolean) {
     const res = await Notification.requestPermission();
     setPermission(res);
     if (res === "granted") {
-      toast.success("Notification on ho gaya", { description: "Nayi booking par phone par alert aayega." });
+      toast.success("Notifications enabled", { description: "You will receive an alert for new bookings while the app is open." });
     } else {
-      toast.error("Notification allow nahi hua");
+      toast.error("Notification permission was not granted");
     }
   }, []);
 

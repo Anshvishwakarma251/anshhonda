@@ -32,7 +32,11 @@ export function useShopSettings() {
         .eq("id", 1)
         .maybeSingle();
       if (error) throw error;
-      return (data as ShopSettings) ?? DEFAULT_SHOP;
+      const settings = (data as ShopSettings) ?? DEFAULT_SHOP;
+      return {
+        ...settings,
+        landmark: settings.landmark.replace("Indian Oil Petrol Pump ke saamne", "Opposite Indian Oil Petrol Pump"),
+      };
     },
     staleTime: 60_000,
   });

@@ -7,7 +7,14 @@ import { formatINR, SHOP } from "@/lib/shop";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
-  head: () => ({ meta: [{ title: "Dashboard | Ansh Honda" }] }),
+  head: () => ({ meta: [
+    { title: "Dashboard | Ansh Honda" },
+    { name: "description", content: "View daily sales, monthly revenue, inventory, and recent service activity at Ansh Honda." },
+    { property: "og:title", content: "Dashboard | Ansh Honda" },
+    { property: "og:description", content: "View daily sales, monthly revenue, inventory, and recent service activity at Ansh Honda." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 type Stats = {
@@ -61,8 +68,8 @@ function Dashboard() {
   }
 
   const cards = [
-    { label: "Aaj ki Sale", value: formatINR(s?.todaySales ?? 0), icon: IndianRupee, color: "text-success" },
-    { label: "Is Mahine ki Revenue", value: formatINR(s?.monthRevenue ?? 0), icon: TrendingUp, color: "text-primary" },
+    { label: "Today’s Sales", value: formatINR(s?.todaySales ?? 0), icon: IndianRupee, color: "text-success" },
+    { label: "This Month’s Revenue", value: formatINR(s?.monthRevenue ?? 0), icon: TrendingUp, color: "text-primary" },
     { label: "Bikes in Stock", value: s?.bikesInStock ?? 0, icon: Bike, color: "text-foreground" },
     { label: "Spare Items", value: s?.spareItems ?? 0, icon: Package, color: "text-foreground" },
     { label: "Total Customers", value: s?.customers ?? 0, icon: Users, color: "text-foreground" },
@@ -72,8 +79,8 @@ function Dashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Namaste! 👋</h1>
-        <p className="text-muted-foreground text-sm">{SHOP.name} — overview of aaj ka business</p>
+        <h1 className="text-2xl font-bold tracking-tight">Welcome! 👋</h1>
+        <p className="text-muted-foreground text-sm">{SHOP.name} — today’s business overview</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c) => (
@@ -95,7 +102,7 @@ function Dashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between"><CardTitle className="text-base flex items-center gap-2"><Receipt className="h-4 w-4" /> Recent Bike Sales</CardTitle><Link to="/sales" className="text-xs text-primary hover:underline">View all</Link></CardHeader>
           <CardContent className="space-y-2">
-            {(s?.recentSales ?? []).length === 0 && <p className="text-sm text-muted-foreground">Abhi koi sale nahi.</p>}
+            {(s?.recentSales ?? []).length === 0 && <p className="text-sm text-muted-foreground">No sales yet.</p>}
             {s?.recentSales.map((r) => (
               <div key={r.invoice_no} className="flex justify-between text-sm border-b pb-2 last:border-0">
                 <div>
@@ -110,7 +117,7 @@ function Dashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between"><CardTitle className="text-base flex items-center gap-2"><Wrench className="h-4 w-4" /> Recent Services</CardTitle><Link to="/service" className="text-xs text-primary hover:underline">View all</Link></CardHeader>
           <CardContent className="space-y-2">
-            {(s?.recentServices ?? []).length === 0 && <p className="text-sm text-muted-foreground">Koi recent service nahi.</p>}
+            {(s?.recentServices ?? []).length === 0 && <p className="text-sm text-muted-foreground">No recent services.</p>}
             {s?.recentServices.map((r) => (
               <div key={r.invoice_no} className="flex justify-between text-sm border-b pb-2 last:border-0">
                 <div>
