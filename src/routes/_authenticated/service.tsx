@@ -18,7 +18,14 @@ import { useShopSettings } from "@/hooks/useShopSettings";
 
 export const Route = createFileRoute("/_authenticated/service")({
   component: ServicePage,
-  head: () => ({ meta: [{ title: "Service Billing | Ansh Honda" }] }),
+  head: () => ({ meta: [
+    { title: "Service Billing | Ansh Honda" },
+    { name: "description", content: "Create service invoices and review bike service history at Ansh Honda." },
+    { property: "og:title", content: "Service Billing | Ansh Honda" },
+    { property: "og:description", content: "Create service invoices and review bike service history at Ansh Honda." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 type PartLine = { name: string; qty: number; rate: number };
@@ -115,10 +122,10 @@ function ServicePage() {
   }
 
   async function remove(r: any) {
-    if (!confirm(`Service bill ${r.invoice_no} delete karein?`)) return;
+    if (!confirm(`Delete service bill ${r.invoice_no}?`)) return;
     const { error } = await supabase.from("services").delete().eq("id", r.id);
     if (error) return toast.error(error.message);
-    toast.success("Service delete ho gaya");
+    toast.success("Service record deleted");
     void load();
   }
 
@@ -127,22 +134,22 @@ function ServicePage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold">Service Billing</h1>
-          <p className="text-sm text-muted-foreground">Bhai ko service di? Yahan bill banayein</p>
+          <p className="text-sm text-muted-foreground">Service invoices and history</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> Naya Service Bill</Button></DialogTrigger>
+          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> New Service Bill</Button></DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
-            <DialogHeader><DialogTitle>Service ka Bill Banayein</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>Create Service Bill</DialogTitle></DialogHeader>
             <form onSubmit={submit} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Customer Naam *</Label><Input required value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} /></div>
+                <div><Label>Customer Name *</Label><Input required value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} /></div>
                 <div><Label>Phone *</Label><Input required value={form.customer_phone} onChange={(e) => setForm({ ...form, customer_phone: e.target.value })} /></div>
                 <div><Label>Bike Model *</Label><Input required value={form.bike_model} onChange={(e) => setForm({ ...form, bike_model: e.target.value })} placeholder="Activa 6G" /></div>
                 <div><Label>Registration No</Label><Input value={form.registration_no} onChange={(e) => setForm({ ...form, registration_no: e.target.value })} /></div>
                 <div><Label>KM Reading</Label><Input type="number" value={form.km_reading} onChange={(e) => setForm({ ...form, km_reading: e.target.value })} /></div>
                 <div><Label>Service Type</Label><Input value={form.service_type} onChange={(e) => setForm({ ...form, service_type: e.target.value })} /></div>
               </div>
-              <div><Label>Complaints (Customer ne kya bola)</Label><Textarea value={form.complaints} onChange={(e) => setForm({ ...form, complaints: e.target.value })} /></div>
+              <div><Label>Customer Complaints</Label><Textarea value={form.complaints} onChange={(e) => setForm({ ...form, complaints: e.target.value })} /></div>
               <div><Label>Work Done</Label><Textarea value={form.work_done} onChange={(e) => setForm({ ...form, work_done: e.target.value })} placeholder="Engine oil change, brake adjustment..." /></div>
 
               <div className="border rounded-md p-3">
@@ -150,7 +157,7 @@ function ServicePage() {
                   <Label>Parts Used</Label>
                   <Button type="button" size="sm" variant="outline" onClick={addPart}><Plus className="h-3 w-3" /> Add Part</Button>
                 </div>
-                {parts.length === 0 && <p className="text-xs text-muted-foreground">Koi part nahi laga.</p>}
+                {parts.length === 0 && <p className="text-xs text-muted-foreground">No parts added.</p>}
                 {parts.map((p, i) => (
                   <div key={i} className="grid grid-cols-12 gap-2 mb-2">
                     <Input className="col-span-6" placeholder="Part name" value={p.name} onChange={(e) => updatePart(i, "name", e.target.value)} />
@@ -173,7 +180,7 @@ function ServicePage() {
                 <div className="flex justify-between"><span>GST ({form.gst_percent}%)</span><span>+ {formatINR(tax)}</span></div>
                 <div className="flex justify-between font-bold text-base border-t pt-1"><span>Total</span><span className="text-primary">{formatINR(total)}</span></div>
               </div>
-              <Button type="submit" className="w-full">Bill Generate Karein</Button>
+              <Button type="submit" className="w-full">Generate Bill</Button>
             </form>
           </DialogContent>
         </Dialog>
@@ -186,7 +193,7 @@ function ServicePage() {
             <Table>
               <TableHeader><TableRow><TableHead>Invoice</TableHead><TableHead>Date</TableHead><TableHead>Customer</TableHead><TableHead>Bike</TableHead><TableHead>Type</TableHead><TableHead className="text-right">Total</TableHead><TableHead></TableHead></TableRow></TableHeader>
               <TableBody>
-                {rows.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">Koi service entry nahi</TableCell></TableRow>}
+                {rows.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No service records found</TableCell></TableRow>}
                 {rows.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-mono text-xs">{r.invoice_no}</TableCell>

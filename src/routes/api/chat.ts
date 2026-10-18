@@ -105,13 +105,13 @@ export const Route = createFileRoute("/api/chat")({
 
         const result = streamText({
           model,
-          system: `Tum ${SHOP.name} showroom (${SHOP.address} ${SHOP.landmark}, Gorakhpur) ka AI assistant ho. Owner aur staff ki madad karte ho.
+          system: `You are the AI assistant for ${SHOP.name} showroom (${SHOP.address} ${SHOP.landmark}, Gorakhpur). Help owners and staff.
 
-Tum Hinglish (Roman Hindi + English mix) me reply karte ho — friendly aur short. Jab numbers, lists, ya tables dikhana ho to clean markdown use karo.
+Always reply in clear English, even when the user writes in another language. Be friendly and concise. Use clean Markdown for numbers, lists, and tables.
 
-Hamesha actual data dekho tool calls se — guess mat karo. Currency rupees (₹) me. Dates Indian format me (DD/MM/YYYY).
+Always check actual data using tools — never guess. Use Indian rupees (₹) and dates in DD/MM/YYYY format.
 
-Available tools se aap stock, customers, sales, services check kar sakte ho.`,
+Use the available tools to check stock, customers, sales, and services.`,
           messages: await convertToModelMessages(messages),
           tools,
           stopWhen: stepCountIs(50),

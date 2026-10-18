@@ -15,7 +15,14 @@ import { formatINR } from "@/lib/shop";
 
 export const Route = createFileRoute("/_authenticated/stock")({
   component: Stock,
-  head: () => ({ meta: [{ title: "Stock | Ansh Honda" }] }),
+  head: () => ({ meta: [
+    { title: "Stock | Ansh Honda" },
+    { name: "description", content: "Manage bike and spare parts inventory and monitor low stock at Ansh Honda." },
+    { property: "og:title", content: "Stock | Ansh Honda" },
+    { property: "og:description", content: "Manage bike and spare parts inventory and monitor low stock at Ansh Honda." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function Stock() {
@@ -23,7 +30,7 @@ function Stock() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Stock Management</h1>
-        <p className="text-sm text-muted-foreground">Bikes aur spare parts ka inventory</p>
+        <p className="text-sm text-muted-foreground">Bike and spare parts inventory</p>
       </div>
       <Tabs defaultValue="bikes">
         <TabsList>
@@ -57,19 +64,19 @@ function BikeStock() {
       photo_url: form.photo_url || null,
     });
     if (error) return toast.error(error.message);
-    toast.success("Bike stock me add ho gayi");
+    toast.success("Bike added to stock");
     setOpen(false); setForm({ model: "", variant: "", color: "", chassis_no: "", engine_no: "", price: "", cost_price: "", photo_url: "" });
     void load();
   }
 
 
   async function remove(r: any) {
-    if (!confirm(`${r.model} ko stock se delete karein?`)) return;
+    if (!confirm(`Delete ${r.model} from stock?`)) return;
     const { count } = await supabase.from("bike_sales").select("id", { count: "exact", head: true }).eq("bike_id", r.id);
-    if ((count ?? 0) > 0) return toast.error("Is bike ki sale record hai — pehle invoice delete karein");
+    if ((count ?? 0) > 0) return toast.error("This bike has a sales record — delete the invoice first");
     const { error } = await supabase.from("bike_stock").delete().eq("id", r.id);
     if (error) return toast.error(error.message);
-    toast.success("Bike delete ho gayi");
+    toast.success("Bike deleted");
     void load();
   }
 
@@ -88,7 +95,7 @@ function BikeStock() {
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild><Button size="sm"><Plus className="h-4 w-4" /> Add Bike</Button></DialogTrigger>
             <DialogContent>
-              <DialogHeader><DialogTitle>Nayi Bike Stock Me Add Karein</DialogTitle></DialogHeader>
+              <DialogHeader><DialogTitle>Add New Bike to Stock</DialogTitle></DialogHeader>
               <form onSubmit={submit} className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div><Label>Model *</Label><Input required value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} placeholder="Activa 6G" /></div>
@@ -98,7 +105,7 @@ function BikeStock() {
                   <div><Label>Chassis No</Label><Input value={form.chassis_no} onChange={(e) => setForm({ ...form, chassis_no: e.target.value })} /></div>
                   <div><Label>Engine No</Label><Input value={form.engine_no} onChange={(e) => setForm({ ...form, engine_no: e.target.value })} /></div>
                   <div className="col-span-2"><Label>Cost Price</Label><Input type="number" value={form.cost_price} onChange={(e) => setForm({ ...form, cost_price: e.target.value })} /></div>
-                  <div className="col-span-2"><Label>Bike Photo URL (customer ko dikhegi)</Label><Input value={form.photo_url} onChange={(e) => setForm({ ...form, photo_url: e.target.value })} placeholder="https://..." /></div>
+                  <div className="col-span-2"><Label>Bike Photo URL (visible to customers)</Label><Input value={form.photo_url} onChange={(e) => setForm({ ...form, photo_url: e.target.value })} placeholder="https://..." /></div>
 
                 </div>
                 <Button type="submit" className="w-full">Save</Button>
@@ -111,7 +118,7 @@ function BikeStock() {
             <Table>
               <TableHeader><TableRow><TableHead>Model</TableHead><TableHead>Color</TableHead><TableHead>Chassis</TableHead><TableHead className="text-right">Price</TableHead><TableHead>Status</TableHead><TableHead></TableHead></TableRow></TableHeader>
               <TableBody>
-                {rows.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Stock khali hai</TableCell></TableRow>}
+                {rows.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No bikes in stock</TableCell></TableRow>}
                 {rows.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-medium">{r.model} <span className="text-xs text-muted-foreground">{r.variant}</span></TableCell>
@@ -168,10 +175,10 @@ function SpareStock() {
   }
 
   async function remove(r: any) {
-    if (!confirm(`${r.name} delete karein?`)) return;
+    if (!confirm(`Delete ${r.name}?`)) return;
     const { error } = await supabase.from("spares_stock").delete().eq("id", r.id);
     if (error) return toast.error(error.message);
-    toast.success("Spare part delete ho gaya");
+    toast.success("Spare part deleted");
     void load();
   }
 
@@ -195,7 +202,7 @@ function SpareStock() {
             <Table>
               <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Part No</TableHead><TableHead className="text-right">Qty</TableHead><TableHead className="text-right">Price</TableHead><TableHead></TableHead></TableRow></TableHeader>
               <TableBody>
-                {rows.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">Koi spare part nahi</TableCell></TableRow>}
+                {rows.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">No spare parts found</TableCell></TableRow>}
                 {rows.map((r) => (
                   <TableRow key={r.id} className={r.quantity <= r.min_quantity ? "bg-warning/10" : ""}>
                     <TableCell className="font-medium">{r.name}<div className="text-xs text-muted-foreground">{r.category}</div></TableCell>
@@ -212,7 +219,7 @@ function SpareStock() {
       </Card>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
-          <DialogHeader><DialogTitle>{edit ? "Edit" : "Naya"} Spare Part</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{edit ? "Edit" : "New"} Spare Part</DialogTitle></DialogHeader>
           <form onSubmit={submit} className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2"><Label>Name *</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>

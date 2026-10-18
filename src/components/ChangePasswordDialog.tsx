@@ -16,13 +16,13 @@ export function ChangePasswordDialog({ trigger }: { trigger: React.ReactNode }) 
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (pw1.length < 6) return toast.error("Password kam se kam 6 characters ka hona chahiye");
-    if (pw1 !== pw2) return toast.error("Dono password same nahi hain");
+    if (pw1.length < 6) return toast.error("Password must contain at least 6 characters");
+    if (pw1 !== pw2) return toast.error("Passwords do not match");
     setLoading(true);
     const { error } = await supabase.auth.updateUser({ password: pw1 });
     setLoading(false);
     if (error) return toast.error(error.message);
-    toast.success("Password change ho gaya");
+    toast.success("Password changed");
     setPw1(""); setPw2(""); setOpen(false);
   }
 
@@ -31,12 +31,12 @@ export function ChangePasswordDialog({ trigger }: { trigger: React.ReactNode }) 
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Password Change</DialogTitle>
-          <DialogDescription>Naya password daalein (min 6 characters).</DialogDescription>
+          <DialogTitle>Change Password</DialogTitle>
+          <DialogDescription>Enter a new password (at least 6 characters).</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="np1">Naya Password</Label>
+            <Label htmlFor="np1">New Password</Label>
             <Input id="np1" type="password" required minLength={6} value={pw1} onChange={(e) => setPw1(e.target.value)} />
           </div>
           <div className="space-y-2">

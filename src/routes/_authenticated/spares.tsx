@@ -18,7 +18,14 @@ import { useShopSettings } from "@/hooks/useShopSettings";
 
 export const Route = createFileRoute("/_authenticated/spares")({
   component: SparesPage,
-  head: () => ({ meta: [{ title: "Spares Billing | Ansh Honda" }] }),
+  head: () => ({ meta: [
+    { title: "Spares Billing | Ansh Honda" },
+    { name: "description", content: "Create spare parts bills and review spare parts sales at Ansh Honda." },
+    { property: "og:title", content: "Spares Billing | Ansh Honda" },
+    { property: "og:description", content: "Create spare parts bills and review spare parts sales at Ansh Honda." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 type Line = { spare_id: string; name: string; qty: number; rate: number };
@@ -59,7 +66,7 @@ function SparesPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (lines.length === 0) return toast.error("Kam se kam ek item add karein");
+    if (lines.length === 0) return toast.error("Please add at least one item");
     const invoice_no = genInvoiceNo("SP");
 
     const { data: sale, error } = await supabase.from("spare_sales").insert({
@@ -101,10 +108,10 @@ function SparesPage() {
   }
 
   async function remove(r: any) {
-    if (!confirm(`Bill ${r.invoice_no} delete karein?`)) return;
+    if (!confirm(`Delete bill ${r.invoice_no}?`)) return;
     const { error } = await supabase.from("spare_sales").delete().eq("id", r.id);
     if (error) return toast.error(error.message);
-    toast.success("Bill record delete ho gaya");
+    toast.success("Bill record deleted");
     void load();
   }
 
@@ -113,21 +120,21 @@ function SparesPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold">Spares Billing</h1>
-          <p className="text-sm text-muted-foreground">Spare parts ka counter bill</p>
+          <p className="text-sm text-muted-foreground">Spare parts sales and invoices</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> Naya Bill</Button></DialogTrigger>
+          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> New Bill</Button></DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
             <DialogHeader><DialogTitle>Spare Parts Bill</DialogTitle></DialogHeader>
             <form onSubmit={submit} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Customer Naam *</Label><Input required value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} /></div>
+                <div><Label>Customer Name *</Label><Input required value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} /></div>
                 <div><Label>Phone</Label><Input value={form.customer_phone} onChange={(e) => setForm({ ...form, customer_phone: e.target.value })} /></div>
               </div>
               <div>
-                <Label>Item Add Karein</Label>
+                <Label>Add Item</Label>
                 <Select value="" onValueChange={addLine}>
-                  <SelectTrigger><SelectValue placeholder="Spare part chunein" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Select a spare part" /></SelectTrigger>
                   <SelectContent>{spares.map((s) => <SelectItem key={s.id} value={s.id}>{s.name} • Stock: {s.quantity} • {formatINR(s.unit_price)}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
@@ -135,7 +142,7 @@ function SparesPage() {
                 <Table>
                   <TableHeader><TableRow><TableHead>Item</TableHead><TableHead className="w-20">Qty</TableHead><TableHead className="w-24">Rate</TableHead><TableHead className="text-right">Amount</TableHead><TableHead className="w-12"></TableHead></TableRow></TableHeader>
                   <TableBody>
-                    {lines.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground text-sm">Koi item nahi</TableCell></TableRow>}
+                    {lines.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground text-sm">No items added</TableCell></TableRow>}
                     {lines.map((l, i) => (
                       <TableRow key={l.spare_id}>
                         <TableCell>{l.name}</TableCell>
@@ -165,7 +172,7 @@ function SparesPage() {
                 <div className="flex justify-between"><span>GST ({form.gst_percent}%)</span><span>+ {formatINR(tax)}</span></div>
                 <div className="flex justify-between font-bold text-base border-t pt-1"><span>Total</span><span className="text-primary">{formatINR(total)}</span></div>
               </div>
-              <Button type="submit" className="w-full">Bill Generate</Button>
+              <Button type="submit" className="w-full">Generate Bill</Button>
             </form>
           </DialogContent>
         </Dialog>
@@ -178,7 +185,7 @@ function SparesPage() {
             <Table>
               <TableHeader><TableRow><TableHead>Invoice</TableHead><TableHead>Date</TableHead><TableHead>Customer</TableHead><TableHead>Items</TableHead><TableHead className="text-right">Total</TableHead><TableHead></TableHead></TableRow></TableHeader>
               <TableBody>
-                {rows.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">Koi bill nahi</TableCell></TableRow>}
+                {rows.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No bills found</TableCell></TableRow>}
                 {rows.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-mono text-xs">{r.invoice_no}</TableCell>

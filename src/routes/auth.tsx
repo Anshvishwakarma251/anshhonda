@@ -12,7 +12,14 @@ import { SHOP } from "@/lib/shop";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
-  head: () => ({ meta: [{ title: "Login | Ansh Honda" }] }),
+  head: () => ({ meta: [
+    { title: "Login | Ansh Honda" },
+    { name: "description", content: "Sign in to Ansh Honda to manage your showroom or access bike prices and service bookings." },
+    { property: "og:title", content: "Login | Ansh Honda" },
+    { property: "og:description", content: "Sign in to Ansh Honda to manage your showroom or access bike prices and service bookings." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
 });
 
 function AuthPage() {
@@ -51,7 +58,7 @@ function AuthPage() {
     });
     setLoading(false);
     if (error) return toast.error(error.message);
-    toast.success("Account created — aap login ho gaye!");
+    toast.success("Account created successfully!");
     navigate({ to: "/dashboard" });
   }
 
@@ -65,7 +72,7 @@ function AuthPage() {
         <Card className="shadow-xl border-2">
           <CardHeader>
             <CardTitle>Showroom Manager</CardTitle>
-            <CardDescription>Apne account se login karein</CardDescription>
+            <CardDescription>Sign in to your account</CardDescription>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="signin">
@@ -91,7 +98,7 @@ function AuthPage() {
               <TabsContent value="signup">
                 <form onSubmit={signUp} className="space-y-4 pt-4">
                   <div className="space-y-2">
-                    <Label htmlFor="un">Naam</Label>
+                    <Label htmlFor="un">Name</Label>
                     <Input id="un" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
                   </div>
                   <div className="space-y-2">

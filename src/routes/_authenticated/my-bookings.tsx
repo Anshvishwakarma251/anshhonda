@@ -16,9 +16,9 @@ export const Route = createFileRoute("/_authenticated/my-bookings")({
   head: () => ({
     meta: [
       { title: "My Service Bookings | Ansh Honda" },
-      { name: "description", content: "Apni bike ki service booking Ansh Honda Gorakhpur me online karein aur status dekhein." },
+      { name: "description", content: "Book your bike service online at Ansh Honda Gorakhpur and view its status." },
       { property: "og:title", content: "My Service Bookings | Ansh Honda" },
-      { property: "og:description", content: "Bike service booking karein aur uska status track karein." },
+      { property: "og:description", content: "Book a bike service and track its status." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -65,11 +65,11 @@ function MyBookings() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const { data: u } = await supabase.auth.getUser();
-    if (!u.user) return toast.error("Pehle login karein");
+    if (!u.user) return toast.error("Please sign in first");
     const st = await dayStatus(form.preferred_date);
     if (st?.is_full) {
       setPicked(st);
-      return toast.error("Us din ki booking full hai — koi aur date chunein");
+      return toast.error("Bookings are full for that day — choose another date");
     }
     const { error } = await supabase.from("service_bookings").insert({
       user_id: u.user.id,
@@ -81,15 +81,15 @@ function MyBookings() {
       complaints: form.complaints || null,
     });
     if (error) return toast.error(error.message);
-    toast.success("Booking ho gayi — showroom aapse contact karega");
+    toast.success("Booking submitted — the showroom will contact you");
     setOpen(false); setForm(EMPTY); void load();
   }
 
   async function cancel(r: any) {
-    if (!confirm("Booking cancel karein?")) return;
+    if (!confirm("Cancel this booking?")) return;
     const { error } = await supabase.from("service_bookings").delete().eq("id", r.id);
     if (error) return toast.error(error.message);
-    toast.success("Booking cancel ho gayi");
+    toast.success("Booking cancelled");
     void load();
   }
 
@@ -98,28 +98,28 @@ function MyBookings() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold">Service Booking</h1>
-          <p className="text-sm text-muted-foreground">Apni bike ki service yahan se book karein</p>
+          <p className="text-sm text-muted-foreground">Book your bike service</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> Nayi Booking</Button></DialogTrigger>
+          <DialogTrigger asChild><Button><Plus className="h-4 w-4" /> New Booking</Button></DialogTrigger>
           <DialogContent>
-            <DialogHeader><DialogTitle>Service Book Karein</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>Book a Service</DialogTitle></DialogHeader>
             <form onSubmit={submit} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
-                <div><Label>Aapka Naam *</Label><Input required value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} /></div>
+                <div><Label>Your Name *</Label><Input required value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} /></div>
                 <div><Label>Phone *</Label><Input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
                 <div><Label>Bike Model *</Label><Input required value={form.bike_model} onChange={(e) => setForm({ ...form, bike_model: e.target.value })} placeholder="Activa 6G" /></div>
                 <div><Label>Registration No</Label><Input value={form.registration_no} onChange={(e) => setForm({ ...form, registration_no: e.target.value })} /></div>
-                <div className="col-span-2"><Label>Pasandida Date *</Label><Input type="date" required value={form.preferred_date} onChange={(e) => setForm({ ...form, preferred_date: e.target.value })} /></div>
+                <div className="col-span-2"><Label>Preferred Date *</Label><Input type="date" required value={form.preferred_date} onChange={(e) => setForm({ ...form, preferred_date: e.target.value })} /></div>
               </div>
               {picked && (
                 <p className={`text-xs ${picked.is_full ? "text-destructive" : "text-muted-foreground"}`}>
-                  Us din {picked.booked}/{picked.capacity} booking ho chuki hai —{" "}
-                  {picked.is_full ? "FULL hai, dusri date chunein" : `${picked.capacity - picked.booked} slot bache hain`}
+                  {picked.booked}/{picked.capacity} bookings for that day —{" "}
+                  {picked.is_full ? "Full — choose another date" : `${picked.capacity - picked.booked} slots available`}
                 </p>
               )}
               <div><Label>Problem / Complaint</Label><Textarea value={form.complaints} onChange={(e) => setForm({ ...form, complaints: e.target.value })} /></div>
-              <Button type="submit" className="w-full" disabled={picked?.is_full}>Booking Confirm Karein</Button>
+              <Button type="submit" className="w-full" disabled={picked?.is_full}>Confirm Booking</Button>
             </form>
           </DialogContent>
         </Dialog>
@@ -129,22 +129,22 @@ function MyBookings() {
         <Card>
           <CardContent className="flex items-center justify-between gap-3 flex-wrap py-4">
             <div>
-              <p className="text-sm font-medium">Aaj ki bookings</p>
+              <p className="text-sm font-medium">Today’s Bookings</p>
               <p className="text-xs text-muted-foreground">
-                {today.booked} / {today.capacity} slot bhar chuke hain
+                {today.booked} / {today.capacity} slots booked
               </p>
             </div>
             <Badge variant={today.is_full ? "destructive" : "secondary"}>
-              {today.is_full ? "Aaj FULL hai" : `${today.capacity - today.booked} slot khaali`}
+              {today.is_full ? "Full Today" : `${today.capacity - today.booked} slots available`}
             </Badge>
           </CardContent>
         </Card>
       )}
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Meri Bookings</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">My Bookings</CardTitle></CardHeader>
         <CardContent className="space-y-3">
-          {rows.length === 0 && <p className="text-sm text-muted-foreground py-6 text-center">Abhi koi booking nahi hai</p>}
+          {rows.length === 0 && <p className="text-sm text-muted-foreground py-6 text-center">No bookings yet</p>}
           {rows.map((r) => (
             <div key={r.id} className="flex items-start justify-between gap-3 border rounded-md p-3">
               <div className="min-w-0">

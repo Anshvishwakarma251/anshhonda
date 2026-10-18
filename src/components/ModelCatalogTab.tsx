@@ -92,7 +92,7 @@ export function ModelCatalogTab() {
       .eq("id", row.id);
     setSavingId(null);
     if (error) toast.error(error.message);
-    else toast.success("Save ho gaya");
+    else toast.success("Saved");
   };
 
   const toggle = async (row: ModelRow, available: boolean) => {
@@ -105,15 +105,15 @@ export function ModelCatalogTab() {
   };
 
   const remove = async (row: ModelRow) => {
-    if (!confirm(`${row.model} hata dein?`)) return;
+    if (!confirm(`Remove ${row.model}?`)) return;
     const { error } = await supabase.from("model_catalog").delete().eq("id", row.id);
     if (error) return toast.error(error.message);
     setRows((prev) => prev.filter((r) => r.id !== row.id));
-    toast.success("Model hata diya");
+    toast.success("Model removed");
   };
 
   const add = async () => {
-    if (!newModel.model.trim()) return toast.error("Model name daalein");
+    if (!newModel.model.trim()) return toast.error("Please enter a model name");
     const { data, error } = await supabase
       .from("model_catalog")
       .insert({
@@ -131,15 +131,15 @@ export function ModelCatalogTab() {
     if (error) return toast.error(error.message);
     setRows((prev) => [...prev, { ...(data as ModelRow), colors: (data as ModelRow).colors ?? [] }]);
     setNewModel({ model: "", variant: "", colors: "", price: "" });
-    toast.success("Model add ho gaya");
+    toast.success("Model added");
   };
 
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Naya model add karein</CardTitle>
-          <CardDescription>Model, variant, colours (comma se alag) aur price</CardDescription>
+          <CardTitle className="text-base">Add New Model</CardTitle>
+          <CardDescription>Model, variant, colours, and price</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-5">
           <Input
@@ -172,7 +172,7 @@ export function ModelCatalogTab() {
         </CardContent>
       </Card>
 
-      {loading && <p className="text-sm text-muted-foreground">Load ho raha hai...</p>}
+      {loading && <p className="text-sm text-muted-foreground">Loading...</p>}
 
       <div className="grid gap-3">
         {rows.map((row) => {
@@ -212,7 +212,7 @@ export function ModelCatalogTab() {
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs">Colours (comma se alag)</Label>
+                    <Label className="text-xs">Colours (comma-separated)</Label>
                     <Input
                       value={row.colors.join(", ")}
                       onChange={(e) =>
@@ -234,7 +234,7 @@ export function ModelCatalogTab() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs">Alag-alag side ke photos</Label>
+                    <Label className="text-xs">Photos by Angle</Label>
                     <Tabs defaultValue="0">
                       <TabsList className="flex flex-wrap h-auto">
                         {PHOTO_SIDES.map((s, idx) => (

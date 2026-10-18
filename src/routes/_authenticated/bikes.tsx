@@ -19,9 +19,9 @@ export const Route = createFileRoute("/_authenticated/bikes")({
   head: () => ({
     meta: [
       { title: "Available Bikes & Prices | Ansh Honda" },
-      { name: "description", content: "Ansh Honda Gorakhpur me available Honda bikes ki photo aur latest price dekhein." },
+      { name: "description", content: "View photos and the latest prices of available Honda bikes at Ansh Honda Gorakhpur." },
       { property: "og:title", content: "Available Bikes & Prices | Ansh Honda" },
-      { property: "og:description", content: "Ansh Honda showroom me available bikes, photos aur prices." },
+      { property: "og:description", content: "Available bikes, photos, and prices at the Ansh Honda showroom." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -76,12 +76,12 @@ function BikesPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Available Bikes</h1>
-        <p className="text-sm text-muted-foreground">Showroom me abhi available bikes aur unka price</p>
+        <p className="text-sm text-muted-foreground">Bikes currently available at the showroom and their prices</p>
       </div>
 
-      {loading && <p className="text-sm text-muted-foreground">Load ho raha hai...</p>}
+      {loading && <p className="text-sm text-muted-foreground">Loading...</p>}
       {!loading && rows.length === 0 && (
-        <Card><CardContent className="p-8 text-center text-muted-foreground">Abhi koi bike available nahi hai</CardContent></Card>
+        <Card><CardContent className="p-8 text-center text-muted-foreground">No bikes are currently available</CardContent></Card>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -142,9 +142,9 @@ function BikesPage() {
 
       <div className="pt-4 space-y-4">
         <div>
-          <h2 className="text-xl font-bold">Saare Honda Models</h2>
+          <h2 className="text-xl font-bold">All Honda Models</h2>
           <p className="text-sm text-muted-foreground">
-            Colour aur availability showroom se update hoti hai. Call: {SHOP.phone}
+            For colours and availability, call: {SHOP.phone}
           </p>
         </div>
 
@@ -219,7 +219,7 @@ function BikesPage() {
                     <p className="text-lg font-bold text-primary">{formatINR(m.price)}</p>
                   ) : (
                     <a href={`tel:${SHOP.phone}`} className="text-sm font-medium text-primary underline">
-                      Price puchhein
+                      Call for Price
                     </a>
                   )}
                 </CardContent>

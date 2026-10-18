@@ -58,11 +58,11 @@ export function Bike3DDialog({
       <DialogContent className="max-w-3xl">
         <DialogHeader>
           <DialogTitle>{title} — 3D View</DialogTitle>
-          <DialogDescription>Ghumane ke liye drag karein, zoom ke liye pinch/scroll karein.</DialogDescription>
+          <DialogDescription>Drag to rotate; pinch or scroll to zoom.</DialogDescription>
         </DialogHeader>
         <div className="aspect-[4/3] w-full rounded-lg border bg-white overflow-hidden flex items-center justify-center">
           {!url ? (
-            <p className="text-sm text-muted-foreground p-6 text-center">Is model ka 3D view abhi upload nahi hua.</p>
+            <p className="text-sm text-muted-foreground p-6 text-center">A 3D view is not available for this model yet.</p>
           ) : !ready ? (
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           ) : (
