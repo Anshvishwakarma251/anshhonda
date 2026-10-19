@@ -7,4 +7,4 @@
 # Service booking customer records
 
 - [x] Automatically save submitted booking details to the owner/staff Customers list, reusing records with the same phone.
-- [ ] Verify the saved details and app build.
+- [x] Verify the saved details appear in the owner/staff customer list and the app build is clear.
