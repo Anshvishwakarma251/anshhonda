@@ -11,3 +11,4 @@
 
 ## Presentation rules
 - Translate the known legacy showroom landmark at the settings display boundary so saved shop details remain intact.
+- Booking-to-customer synchronization uses a narrowly scoped database trigger so customer accounts do not receive staff-only customer permissions.
