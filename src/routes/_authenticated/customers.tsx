@@ -93,15 +93,16 @@ function Customers() {
           <div className="overflow-auto">
             <Table>
               <TableHeader>
-                <TableRow><TableHead>Name</TableHead><TableHead>Phone</TableHead><TableHead>Bike Purchased</TableHead><TableHead>Address</TableHead><TableHead>Joined</TableHead><TableHead></TableHead></TableRow>
+                <TableRow><TableHead>Name</TableHead><TableHead>Phone</TableHead><TableHead>Bike Purchased</TableHead><TableHead>Service details / notes</TableHead><TableHead>Address</TableHead><TableHead>Joined</TableHead><TableHead></TableHead></TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No customers found</TableCell></TableRow>}
+                {filtered.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No customers found</TableCell></TableRow>}
                 {filtered.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-medium">{r.name}</TableCell>
                     <TableCell><a href={`tel:${r.phone}`} className="flex items-center gap-1 hover:text-primary"><Phone className="h-3 w-3" />{r.phone}</a></TableCell>
                     <TableCell className="text-sm">{r.bike_sales?.length ? r.bike_sales.map((b: any) => b.bike_model).join(", ") : <span className="text-muted-foreground">—</span>}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground max-w-xs"><span className="block max-w-xs whitespace-pre-wrap">{r.notes || "—"}</span></TableCell>
                     <TableCell className="text-xs text-muted-foreground max-w-xs truncate">{r.address || "—"}</TableCell>
                     <TableCell className="text-xs">{new Date(r.created_at).toLocaleDateString()}</TableCell>
                     <TableCell><Button size="sm" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
