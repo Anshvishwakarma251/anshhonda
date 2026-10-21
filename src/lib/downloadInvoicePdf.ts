@@ -149,6 +149,12 @@ export function downloadInvoicePdf(data: InvoiceData, shop: ShopSettings = DEFAU
     doc.text(currency(data.tax), totalX, y, { align: "right" });
     y += 6;
   }
+  for (const charge of data.charges ?? []) {
+    if (!(charge.amount > 0)) continue;
+    doc.text(safeText(charge.label), labelX, y);
+    doc.text(currency(charge.amount), totalX, y, { align: "right" });
+    y += 6;
+  }
   doc.line(labelX, y - 2, totalX, y - 2);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
