@@ -24,11 +24,14 @@ export type Database = {
           customer_id: string | null
           discount: number | null
           engine_no: string | null
+          ews: number
           id: string
+          insurance: number
           invoice_no: string
           notes: string | null
           payment_mode: string | null
           registration_no: string | null
+          rto: number
           sale_price: number
           sold_at: string
           tax: number | null
@@ -43,11 +46,14 @@ export type Database = {
           customer_id?: string | null
           discount?: number | null
           engine_no?: string | null
+          ews?: number
           id?: string
+          insurance?: number
           invoice_no: string
           notes?: string | null
           payment_mode?: string | null
           registration_no?: string | null
+          rto?: number
           sale_price: number
           sold_at?: string
           tax?: number | null
@@ -62,11 +68,14 @@ export type Database = {
           customer_id?: string | null
           discount?: number | null
           engine_no?: string | null
+          ews?: number
           id?: string
+          insurance?: number
           invoice_no?: string
           notes?: string | null
           payment_mode?: string | null
           registration_no?: string | null
+          rto?: number
           sale_price?: number
           sold_at?: string
           tax?: number | null

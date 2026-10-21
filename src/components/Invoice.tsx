@@ -16,6 +16,7 @@ export type InvoiceData = {
   subtotal: number;
   discount?: number;
   tax?: number;
+  charges?: { label: string; amount: number }[];
   total: number;
   paymentMode?: string;
   notes?: string;
@@ -90,6 +91,9 @@ export const Invoice = forwardRef<HTMLDivElement, { data: InvoiceData; extra?: R
             <div className="flex justify-between py-1"><span>Subtotal</span><span>{formatINR(data.subtotal)}</span></div>
             {!!data.discount && <div className="flex justify-between py-1"><span>Discount</span><span>- {formatINR(data.discount)}</span></div>}
             {!!data.tax && <div className="flex justify-between py-1"><span>Tax/GST</span><span>{formatINR(data.tax)}</span></div>}
+            {(data.charges ?? []).filter((c) => c.amount > 0).map((c) => (
+              <div key={c.label} className="flex justify-between py-1"><span>{c.label}</span><span>{formatINR(c.amount)}</span></div>
+            ))}
             <div className="flex justify-between py-2 border-t-2 border-black mt-1 font-bold text-base">
               <span>TOTAL</span><span>{formatINR(data.total)}</span>
             </div>
