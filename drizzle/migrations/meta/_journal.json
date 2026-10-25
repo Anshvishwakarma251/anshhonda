@@ -15,6 +15,13 @@
       "when": 1792569912638,
       "tag": "0001_bike_sale_charges",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792928147880,
+      "tag": "0002_spares_photo_url_and_product_photos_bucket_policies",
+      "breakpoints": true
     }
   ]
 }
