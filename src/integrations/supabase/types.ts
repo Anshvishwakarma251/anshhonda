@@ -507,6 +507,7 @@ export type Database = {
           min_quantity: number | null
           name: string
           part_no: string | null
+          photo_url: string | null
           quantity: number
           unit_price: number
         }
@@ -518,6 +519,7 @@ export type Database = {
           min_quantity?: number | null
           name: string
           part_no?: string | null
+          photo_url?: string | null
           quantity?: number
           unit_price?: number
         }
@@ -529,6 +531,7 @@ export type Database = {
           min_quantity?: number | null
           name?: string
           part_no?: string | null
+          photo_url?: string | null
           quantity?: number
           unit_price?: number
         }
