@@ -15,6 +15,7 @@ import { downloadInvoicePdf } from "@/lib/downloadInvoicePdf";
 import { printNode } from "@/lib/printInvoice";
 import { formatINR, genInvoiceNo } from "@/lib/shop";
 import { Invoice, type InvoiceData } from "@/components/Invoice";
+import { bikeImageFor } from "@/lib/bikeImages";
 import { useShopSettings } from "@/hooks/useShopSettings";
 
 export const Route = createFileRoute("/_authenticated/sales")({
@@ -112,7 +113,7 @@ function Sales() {
       date: sale.sold_at,
       customer: { name: customerName, phone: customerPhone, address: customerAddress },
       bike: { model: selectedBike.model, variant: selectedBike.variant, chassis: selectedBike.chassis_no, engine: selectedBike.engine_no, reg: form.registration_no },
-      items: [{ name: `${selectedBike.model} ${selectedBike.variant ?? ""} (${selectedBike.color ?? ""})`, qty: 1, rate: subtotal, amount: subtotal }],
+      items: [{ name: `${selectedBike.model} ${selectedBike.variant ?? ""} (${selectedBike.color ?? ""})`, qty: 1, rate: subtotal, amount: subtotal, image: selectedBike.photo_url || bikeImageFor(selectedBike.model, selectedBike.variant) }],
       subtotal: taxable, discount: Number(form.discount || 0), tax, total,
       charges: extraCharges,
       paymentMode: form.payment_mode, notes: form.notes ? `${form.notes} | GST @ ${form.gst_percent}%` : `GST @ ${form.gst_percent}%`,
@@ -130,7 +131,7 @@ function Sales() {
       date: r.sold_at,
       customer: { name: r.customers?.name ?? "—", phone: r.customers?.phone },
       bike: { model: r.bike_model, variant: r.bike_variant, chassis: r.chassis_no, engine: r.engine_no, reg: r.registration_no },
-      items: [{ name: `${r.bike_model} ${r.bike_variant ?? ""}`, qty: 1, rate: Number(r.sale_price), amount: Number(r.sale_price) }],
+      items: [{ name: `${r.bike_model} ${r.bike_variant ?? ""}`, qty: 1, rate: Number(r.sale_price), amount: Number(r.sale_price), image: bikeImageFor(r.bike_model, r.bike_variant) }],
       subtotal: Number(r.sale_price), discount: Number(r.discount), tax: Number(r.tax), total: Number(r.total),
       charges: [
         { label: "EWS", amount: Number(r.ews || 0) },

@@ -4,7 +4,7 @@ import { formatINR } from "@/lib/shop";
 import { useShopSettings } from "@/hooks/useShopSettings";
 
 
-type Item = { name: string; qty?: number; rate?: number; amount: number };
+type Item = { name: string; qty?: number; rate?: number; amount: number; image?: string | null };
 
 export type InvoiceData = {
   title: string;
@@ -77,7 +77,7 @@ export const Invoice = forwardRef<HTMLDivElement, { data: InvoiceData; extra?: R
             {data.items.map((it, i) => (
               <tr key={i} className="border-b">
                 <td className="px-2 py-2">{i + 1}</td>
-                <td className="px-2 py-2">{it.name}</td>
+                <td className="px-2 py-2"><div className="flex items-center gap-2">{it.image && <img src={it.image} alt="" className="h-10 w-14 object-contain border print:grayscale" />}<span>{it.name}</span></div></td>
                 <td className="px-2 py-2 text-right">{it.qty ?? 1}</td>
                 <td className="px-2 py-2 text-right">{formatINR(it.rate ?? it.amount)}</td>
                 <td className="px-2 py-2 text-right">{formatINR(it.amount)}</td>

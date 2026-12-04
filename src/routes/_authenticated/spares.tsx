@@ -86,7 +86,7 @@ function SparesPage() {
     setPrintData({
       title: "Spares Invoice", invoiceNo: invoice_no, date: sale.sold_at,
       customer: { name: form.customer_name, phone: form.customer_phone },
-      items: lines.map((l) => ({ name: l.name, qty: l.qty, rate: l.rate, amount: l.qty * l.rate })),
+      items: lines.map((l) => ({ name: l.name, qty: l.qty, rate: l.rate, amount: l.qty * l.rate, image: spares.find((s) => s.id === l.spare_id)?.photo_url })),
       subtotal: taxable, discount: Number(form.discount || 0), tax, total, paymentMode: form.payment_mode,
       notes: `GST @ ${form.gst_percent}%`,
     });
@@ -145,7 +145,7 @@ function SparesPage() {
                     {lines.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground text-sm">No items added</TableCell></TableRow>}
                     {lines.map((l, i) => (
                       <TableRow key={l.spare_id}>
-                        <TableCell>{l.name}</TableCell>
+                        <TableCell><div className="flex items-center gap-2">{spares.find((s) => s.id === l.spare_id)?.photo_url && <img src={spares.find((s) => s.id === l.spare_id)?.photo_url} alt="" className="h-8 w-10 rounded border object-contain" />}{l.name}</div></TableCell>
                         <TableCell><Input type="number" value={l.qty} onChange={(e) => updateLine(i, "qty", e.target.value)} className="h-8" /></TableCell>
                         <TableCell><Input type="number" value={l.rate} onChange={(e) => updateLine(i, "rate", e.target.value)} className="h-8" /></TableCell>
                         <TableCell className="text-right">{formatINR(l.qty * l.rate)}</TableCell>

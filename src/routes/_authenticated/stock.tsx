@@ -12,6 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, AlertTriangle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatINR } from "@/lib/shop";
+import { bikeImageFor } from "@/lib/bikeImages";
+import { AiPhotoButton } from "@/components/AiPhotoButton";
+import { Bike, Package } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/stock")({
   component: Stock,
@@ -116,11 +119,12 @@ function BikeStock() {
         <CardContent>
           <div className="overflow-auto">
             <Table>
-              <TableHeader><TableRow><TableHead>Model</TableHead><TableHead>Color</TableHead><TableHead>Chassis</TableHead><TableHead className="text-right">Price</TableHead><TableHead>Status</TableHead><TableHead></TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead className="w-20">Photo</TableHead><TableHead>Model</TableHead><TableHead>Color</TableHead><TableHead>Chassis</TableHead><TableHead className="text-right">Price</TableHead><TableHead>Status</TableHead><TableHead></TableHead></TableRow></TableHeader>
               <TableBody>
-                {rows.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No bikes in stock</TableCell></TableRow>}
+                {rows.length === 0 && <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No bikes in stock</TableCell></TableRow>}
                 {rows.map((r) => (
                   <TableRow key={r.id}>
+                    <TableCell>{(() => { const u = r.photo_url || bikeImageFor(r.model, r.variant); return u ? <img src={u} alt={r.model} loading="lazy" className="h-12 w-16 rounded border bg-card object-contain" /> : <div className="h-12 w-16 rounded border flex items-center justify-center"><Bike className="h-5 w-5 text-muted-foreground" /></div>; })()}</TableCell>
                     <TableCell className="font-medium">{r.model} <span className="text-xs text-muted-foreground">{r.variant}</span></TableCell>
                     <TableCell>{r.color || "—"}</TableCell>
                     <TableCell className="font-mono text-xs">{r.chassis_no || "—"}</TableCell>
@@ -200,16 +204,17 @@ function SpareStock() {
         <CardContent>
           <div className="overflow-auto">
             <Table>
-              <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Part No</TableHead><TableHead className="text-right">Qty</TableHead><TableHead className="text-right">Price</TableHead><TableHead></TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead className="w-20">Photo</TableHead><TableHead>Name</TableHead><TableHead>Part No</TableHead><TableHead className="text-right">Qty</TableHead><TableHead className="text-right">Price</TableHead><TableHead></TableHead></TableRow></TableHeader>
               <TableBody>
-                {rows.length === 0 && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">No spare parts found</TableCell></TableRow>}
+                {rows.length === 0 && <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No spare parts found</TableCell></TableRow>}
                 {rows.map((r) => (
                   <TableRow key={r.id} className={r.quantity <= r.min_quantity ? "bg-warning/10" : ""}>
+                    <TableCell>{r.photo_url ? <img src={r.photo_url} alt={r.name} loading="lazy" className="h-12 w-16 rounded border bg-card object-contain" /> : <div className="h-12 w-16 rounded border flex items-center justify-center"><Package className="h-5 w-5 text-muted-foreground" /></div>}</TableCell>
                     <TableCell className="font-medium">{r.name}<div className="text-xs text-muted-foreground">{r.category}</div></TableCell>
                     <TableCell className="font-mono text-xs">{r.part_no || "—"}</TableCell>
                     <TableCell className="text-right">{r.quantity} {r.quantity <= r.min_quantity && <Badge variant="destructive" className="ml-1 text-[10px]">Low</Badge>}</TableCell>
                     <TableCell className="text-right">{formatINR(r.unit_price)}</TableCell>
-                    <TableCell className="text-right whitespace-nowrap"><Button size="sm" variant="ghost" onClick={() => startEdit(r)}>Edit</Button><Button size="icon" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
+                    <TableCell className="text-right whitespace-nowrap"><AiPhotoButton name={r.name} category={r.category} onSaved={async (url) => { const { error } = await supabase.from("spares_stock").update({ photo_url: url }).eq("id", r.id); if (error) throw error; void load(); }} /><Button size="sm" variant="ghost" onClick={() => startEdit(r)}>Edit</Button><Button size="icon" variant="ghost" onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-destructive" /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
