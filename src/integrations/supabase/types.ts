@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -37,6 +37,7 @@ export type Database = {
           tax: number | null
           total: number
         }
+        ComputedFields: never
         Insert: {
           bike_id?: string | null
           bike_model: string
@@ -113,6 +114,7 @@ export type Database = {
           status: string
           variant: string | null
         }
+        ComputedFields: never
         Insert: {
           chassis_no?: string | null
           color?: string | null
@@ -147,21 +149,22 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          message: Json
+          message: NonNullable<Json>
           thread_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          message: Json
+          message: NonNullable<Json>
           thread_id: string
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
-          message?: Json
+          message?: NonNullable<Json>
           thread_id?: string
           user_id?: string
         }
@@ -183,6 +186,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -210,6 +214,7 @@ export type Database = {
           notes: string | null
           phone: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -247,6 +252,7 @@ export type Database = {
           updated_at: string
           variant: string | null
         }
+        ComputedFields: never
         Insert: {
           available?: boolean
           colors?: string[]
@@ -287,6 +293,7 @@ export type Database = {
           photo_url: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -322,6 +329,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bike_model: string
           complaints?: string | null
@@ -372,6 +380,7 @@ export type Database = {
           total: number
           work_done: string | null
         }
+        ComputedFields: never
         Insert: {
           bike_model?: string | null
           complaints?: string | null
@@ -432,6 +441,7 @@ export type Database = {
           tagline: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           daily_booking_limit?: number
@@ -464,12 +474,13 @@ export type Database = {
           discount: number | null
           id: string
           invoice_no: string
-          items: Json
+          items: NonNullable<Json>
           payment_mode: string | null
           sold_at: string
           subtotal: number
           total: number
         }
+        ComputedFields: never
         Insert: {
           created_by?: string | null
           customer_name: string
@@ -477,7 +488,7 @@ export type Database = {
           discount?: number | null
           id?: string
           invoice_no: string
-          items?: Json
+          items?: NonNullable<Json>
           payment_mode?: string | null
           sold_at?: string
           subtotal: number
@@ -490,7 +501,7 @@ export type Database = {
           discount?: number | null
           id?: string
           invoice_no?: string
-          items?: Json
+          items?: NonNullable<Json>
           payment_mode?: string | null
           sold_at?: string
           subtotal?: number
@@ -511,6 +522,7 @@ export type Database = {
           quantity: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           cost_price?: number | null
@@ -544,6 +556,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -564,7 +577,7 @@ export type Database = {
     }
     Functions: {
       bike_catalog: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           color: string
           id: string
